@@ -1,0 +1,402 @@
+package com.example.ui
+
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Chat
+import androidx.compose.material.icons.automirrored.rounded.Chat
+import androidx.compose.material.icons.outlined.Build
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.R
+import com.example.ui.components.AuroraBackdrop
+import com.example.ui.screens.ChatScreen
+import com.example.ui.screens.HistoryScreen
+import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.SettingsScreen
+import com.example.ui.screens.ToolsScreen
+import com.example.ui.theme.AuroraCyan
+import com.example.ui.theme.DeepSpace
+import com.example.ui.theme.DeepVioletContainer
+import com.example.ui.theme.ElectricViolet
+import com.example.ui.theme.IceWhite
+import com.example.ui.theme.MidnightViolet
+import com.example.ui.theme.MutedLavender
+import kotlinx.coroutines.launch
+
+private data class NavDestination(
+    val screen: AppScreen,
+    val labelRes: Int,
+    val selectedIcon: ImageVector,
+    val unselectedIcon: ImageVector,
+    val testTag: String
+)
+
+private val navItems = listOf(
+    NavDestination(AppScreen.HOME, R.string.nav_home, Icons.Rounded.Home, Icons.Outlined.Home, "nav_home"),
+    NavDestination(AppScreen.CHAT, R.string.nav_chat, Icons.AutoMirrored.Rounded.Chat, Icons.AutoMirrored.Outlined.Chat, "nav_chat"),
+    NavDestination(AppScreen.HISTORY, R.string.nav_history, Icons.Rounded.History, Icons.Outlined.History, "nav_history"),
+    NavDestination(AppScreen.TOOLS, R.string.nav_tools, Icons.Rounded.Build, Icons.Outlined.Build, "nav_tools"),
+    NavDestination(AppScreen.SETTINGS, R.string.nav_settings, Icons.Rounded.Settings, Icons.Outlined.Settings, "nav_settings"),
+)
+
+@Composable
+fun BabyAiApp(viewModel: BabyAiViewModel) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    val currentScreen by viewModel.currentScreen.collectAsStateWithLifecycle()
+    val prefs by viewModel.preferences.collectAsStateWithLifecycle()
+    val networkStatus by viewModel.networkStatus.collectAsStateWithLifecycle()
+    val messages by viewModel.activeMessages.collectAsStateWithLifecycle()
+    val conversations by viewModel.conversations.collectAsStateWithLifecycle()
+    val reminders by viewModel.reminders.collectAsStateWithLifecycle()
+    val totalMessageCount by viewModel.totalMessageCount.collectAsStateWithLifecycle()
+    val diagnostics by viewModel.diagnostics.collectAsStateWithLifecycle()
+    val installedApps by viewModel.installedApps.collectAsStateWithLifecycle()
+    val importedModel by viewModel.importedModel.collectAsStateWithLifecycle()
+    val isImportingModel by viewModel.isImportingModel.collectAsStateWithLifecycle()
+    val availableVoices by viewModel.availableVoices.collectAsStateWithLifecycle()
+    val hasOfflineUrduVoice by viewModel.hasOfflineUrduVoice.collectAsStateWithLifecycle()
+
+    val isThinking by viewModel.isThinking.collectAsStateWithLifecycle()
+    val isListening by viewModel.isListening.collectAsStateWithLifecycle()
+    val isSpeaking by viewModel.isSpeaking.collectAsStateWithLifecycle()
+    val isTorchOn by viewModel.isTorchOn.collectAsStateWithLifecycle()
+    val speakingMessageId by viewModel.speakingMessageId.collectAsStateWithLifecycle()
+    val partialTranscript by viewModel.partialTranscript.collectAsStateWithLifecycle()
+    val voiceRmsDb by viewModel.voiceRmsDb.collectAsStateWithLifecycle()
+    val voiceError by viewModel.voiceError.collectAsStateWithLifecycle()
+    val statusBanner by viewModel.statusBanner.collectAsStateWithLifecycle()
+
+    var hasMicPermission by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+                PackageManager.PERMISSION_GRANTED
+        )
+    }
+    var showMicRationale by remember { mutableStateOf(false) }
+
+    val micPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        hasMicPermission = granted
+        if (granted) {
+            viewModel.startVoiceListening(onResultToChat = currentScreen == AppScreen.CHAT)
+        } else {
+            scope.launch {
+                snackbarHostState.showSnackbar("Microphone permission denied. You can still type anytime.")
+            }
+        }
+    }
+
+    fun handleMicToggle() {
+        if (isListening) {
+            viewModel.stopVoiceListening()
+            return
+        }
+        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED
+        hasMicPermission = granted
+        if (granted) {
+            viewModel.startVoiceListening(onResultToChat = currentScreen == AppScreen.CHAT)
+        } else {
+            showMicRationale = true
+        }
+    }
+
+    LaunchedEffect(voiceError) {
+        voiceError?.let { err ->
+            snackbarHostState.showSnackbar(err)
+            viewModel.clearVoiceError()
+        }
+    }
+
+    LaunchedEffect(statusBanner) {
+        statusBanner?.let { msg ->
+            snackbarHostState.showSnackbar(msg)
+            viewModel.dismissBanner()
+        }
+    }
+
+    // Back handling for custom state navigation
+    BackHandler(enabled = currentScreen != AppScreen.HOME) {
+        viewModel.navigateTo(AppScreen.HOME)
+    }
+
+    val latestAssistantReply = remember(messages) {
+        messages.lastOrNull { it.role == "assistant" }
+    }
+
+    AuroraBackdrop(lowPowerMode = prefs.lowEndOptimization) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val useRail = maxWidth >= 600.dp
+
+            Scaffold(
+                containerColor = Color.Transparent,
+                contentWindowInsets = WindowInsets.safeDrawing,
+                snackbarHost = { SnackbarHost(snackbarHostState) },
+                bottomBar = {
+                    if (!useRail) {
+                        NavigationBar(
+                            containerColor = DeepSpace.copy(alpha = 0.94f),
+                            tonalElevation = 0.dp,
+                            modifier = Modifier.navigationBarsPadding()
+                        ) {
+                            navItems.forEach { item ->
+                                val selected = currentScreen == item.screen
+                                NavigationBarItem(
+                                    selected = selected,
+                                    onClick = { viewModel.navigateTo(item.screen) },
+                                    modifier = Modifier.testTag(item.testTag),
+                                    icon = {
+                                        Icon(
+                                            imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
+                                            contentDescription = stringResource(item.labelRes)
+                                        )
+                                    },
+                                    label = { Text(stringResource(item.labelRes), maxLines = 1) },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = AuroraCyan,
+                                        selectedTextColor = IceWhite,
+                                        indicatorColor = DeepVioletContainer,
+                                        unselectedIconColor = MutedLavender,
+                                        unselectedTextColor = MutedLavender
+                                    )
+                                )
+                            }
+                        }
+                    }
+                }
+            ) { innerPadding ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                ) {
+                    if (useRail) {
+                        NavigationRail(
+                            containerColor = DeepSpace.copy(alpha = 0.92f)
+                        ) {
+                            navItems.forEach { item ->
+                                val selected = currentScreen == item.screen
+                                NavigationRailItem(
+                                    selected = selected,
+                                    onClick = { viewModel.navigateTo(item.screen) },
+                                    modifier = Modifier.testTag(item.testTag),
+                                    icon = {
+                                        Icon(
+                                            imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
+                                            contentDescription = stringResource(item.labelRes)
+                                        )
+                                    },
+                                    label = { Text(stringResource(item.labelRes), maxLines = 1) },
+                                    colors = NavigationRailItemDefaults.colors(
+                                        selectedIconColor = AuroraCyan,
+                                        selectedTextColor = IceWhite,
+                                        indicatorColor = DeepVioletContainer,
+                                        unselectedIconColor = MutedLavender,
+                                        unselectedTextColor = MutedLavender
+                                    )
+                                )
+                            }
+                        }
+                    }
+
+                    Box(modifier = Modifier.weight(1f).fillMaxSize()) {
+                        AnimatedContent(
+                            targetState = currentScreen,
+                            transitionSpec = { fadeIn() togetherWith fadeOut() },
+                            label = "screenTransition"
+                        ) { screen ->
+                            when (screen) {
+                                AppScreen.HOME -> HomeScreen(
+                                    prefs = prefs,
+                                    networkStatus = networkStatus,
+                                    isListening = isListening,
+                                    isSpeaking = isSpeaking,
+                                    isThinking = isThinking,
+                                    voiceRmsDb = voiceRmsDb,
+                                    partialTranscript = partialTranscript,
+                                    latestReply = latestAssistantReply,
+                                    hasImportedGguf = importedModel != null,
+                                    onMicToggle = ::handleMicToggle,
+                                    onStopSpeaking = viewModel::stopSpeaking,
+                                    onSpeakLatest = { msg -> viewModel.speakText(msg.content, msg.languageCode, msg.id) },
+                                    onLanguageSelected = viewModel::setLanguage,
+                                    onQuickPrompt = { prompt -> viewModel.sendMessage(prompt, navigateToChat = true) },
+                                    onOpenChat = { viewModel.navigateTo(AppScreen.CHAT) },
+                                    onOpenSettings = { viewModel.navigateTo(AppScreen.SETTINGS) },
+                                    onNetworkPillClick = { viewModel.navigateTo(AppScreen.SETTINGS) }
+                                )
+
+                                AppScreen.CHAT -> ChatScreen(
+                                    messages = messages,
+                                    isThinking = isThinking,
+                                    isListening = isListening,
+                                    isSpeaking = isSpeaking,
+                                    speakingMessageId = speakingMessageId,
+                                    partialTranscript = partialTranscript,
+                                    voiceRmsDb = voiceRmsDb,
+                                    networkMode = prefs.networkMode,
+                                    isConnected = networkStatus.isConnected,
+                                    onBack = { viewModel.navigateTo(AppScreen.HOME) },
+                                    onNewChat = viewModel::startNewChat,
+                                    onSendMessage = { viewModel.sendMessage(it) },
+                                    onMicToggle = ::handleMicToggle,
+                                    onSpeakMessage = { msg -> viewModel.speakText(msg.content, msg.languageCode, msg.id) },
+                                    onStopSpeaking = viewModel::stopSpeaking,
+                                    onCopied = {
+                                        scope.launch { snackbarHostState.showSnackbar("Copied to clipboard") }
+                                    }
+                                )
+
+                                AppScreen.HISTORY -> HistoryScreen(
+                                    conversations = conversations,
+                                    onOpenConversation = viewModel::openConversation,
+                                    onDeleteConversation = viewModel::deleteConversation,
+                                    onClearAll = viewModel::clearAllChatHistory,
+                                    onNewChat = viewModel::startNewChat
+                                )
+
+                                AppScreen.TOOLS -> ToolsScreen(
+                                    diagnostics = diagnostics,
+                                    networkStatus = networkStatus,
+                                    installedApps = installedApps,
+                                    reminders = reminders,
+                                    isSpeaking = isSpeaking,
+                                    isTorchOn = isTorchOn,
+                                    onToggleTorch = viewModel::toggleTorch,
+                                    onOpenCamera = viewModel::openCamera,
+                                    onOpenDialer = viewModel::openDialer,
+                                    onOpenSms = viewModel::openSms,
+                                    onStartQuickTimer = { secs -> viewModel.setTimer(secs, "Baby AI Timer") },
+                                    onSetAlarm = viewModel::setAlarm,
+                                    onAddReminder = viewModel::addReminder,
+                                    onToggleReminder = viewModel::toggleReminder,
+                                    onDeleteReminder = viewModel::deleteReminder,
+                                    onReadTextAloud = { viewModel.speakText(it) },
+                                    onStopSpeaking = viewModel::stopSpeaking,
+                                    onOpenSettings = viewModel::openSystemSettings,
+                                    onLaunchApp = viewModel::launchApp,
+                                    onRefreshDevice = {
+                                        viewModel.refreshDiagnostics()
+                                        viewModel.loadInstalledApps()
+                                    }
+                                )
+
+                                AppScreen.SETTINGS -> SettingsScreen(
+                                    prefs = prefs,
+                                    networkStatus = networkStatus,
+                                    diagnostics = diagnostics,
+                                    importedModel = importedModel,
+                                    isImportingModel = isImportingModel,
+                                    isNativeLlamaLoaded = viewModel.isNativeLlamaLoaded,
+                                    availableVoices = availableVoices,
+                                    hasOfflineUrduVoice = hasOfflineUrduVoice,
+                                    hasMicPermission = hasMicPermission,
+                                    totalMessageCount = totalMessageCount,
+                                    onLanguageSelected = viewModel::setLanguage,
+                                    onNetworkModeSelected = viewModel::setNetworkMode,
+                                    onAutoSpeakChanged = viewModel::setAutoSpeak,
+                                    onSpeechRateChanged = viewModel::setSpeechRate,
+                                    onSpeechPitchChanged = viewModel::setSpeechPitch,
+                                    onSpeechVolumeChanged = viewModel::setSpeechVolume,
+                                    onVoiceSelected = viewModel::setSelectedVoiceName,
+                                    onPreferOfflineSttChanged = viewModel::setPreferOfflineStt,
+                                    onLowEndOptChanged = viewModel::setLowEndOptimization,
+                                    onTestVoice = viewModel::testFemaleVoice,
+                                    onOpenTtsSettings = viewModel::openTtsSettings,
+                                    onOpenVoiceInputSettings = viewModel::openVoiceInputSettings,
+                                    onImportModel = viewModel::importGgufModel,
+                                    onRemoveModel = viewModel::removeImportedModel,
+                                    onRequestMicPermission = { showMicRationale = true },
+                                    onClearAllChats = viewModel::clearAllChatHistory,
+                                    onClearAllReminders = viewModel::clearAllReminders
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showMicRationale) {
+        AlertDialog(
+            onDismissRequest = { showMicRationale = false },
+            containerColor = MidnightViolet,
+            title = { Text("Allow Microphone Access?", color = IceWhite) },
+            text = { Text(stringResource(R.string.mic_permission_rationale), color = MutedLavender) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showMicRationale = false
+                        micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = ElectricViolet),
+                    modifier = Modifier.testTag("confirm_mic_permission_btn")
+                ) {
+                    Text(stringResource(R.string.btn_grant_permission), color = IceWhite)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showMicRationale = false }) {
+                    Text(stringResource(R.string.btn_cancel), color = AuroraCyan)
+                }
+            }
+        )
+    }
+}

@@ -1,0 +1,34 @@
+<resources>
+    <string name="app_name">Baby AI</string>
+    <string name="tagline_offline">Offline Personal Assistant</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_chat">Chat</string>
+    <string name="nav_history">History</string>
+    <string name="nav_tools">Tools</string>
+    <string name="nav_settings">Settings</string>
+    <string name="status_offline">Offline Ready</string>
+    <string name="status_online">Connected</string>
+    <string name="status_online_needs_firebase">Online (Setup Needed)</string>
+    <string name="status_listening">Listening…</string>
+    <string name="status_speaking">Speaking…</string>
+    <string name="status_thinking">Thinking…</string>
+    <string name="cd_avatar">Baby AI 3D futuristic female assistant avatar</string>
+    <string name="cd_mic_start">Start voice listening</string>
+    <string name="cd_mic_stop">Stop voice listening</string>
+    <string name="cd_send_message">Send message</string>
+    <string name="cd_speak_message">Read message aloud</string>
+    <string name="cd_stop_speaking">Stop speaking</string>
+    <string name="cd_copy_message">Copy message</string>
+    <string name="cd_delete_session">Delete conversation</string>
+    <string name="cd_new_chat">Start new chat</string>
+    <string name="cd_back">Go back</string>
+    <string name="cd_empty_vault">Empty conversation vault hologram</string>
+    <string name="privacy_banner">All chats &amp; reminders stay locally on this device. No background recording.</string>
+    <string name="online_firebase_notice">Online Gemini AI requires Firebase AI Logic setup, which was declined. Baby AI is running fully offline with its local assistant brain and optional imported GGUF model metadata.</string>
+    <string name="mic_permission_rationale">Microphone permission is needed so Baby AI can listen to your voice commands locally. Audio is never recorded in the background.</string>
+    <string name="btn_grant_permission">Allow Mic</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_delete">Delete</string>
+    <string name="btn_clear_all">Clear All</string>
+    <string name="btn_save">Save</string>
+</resources>

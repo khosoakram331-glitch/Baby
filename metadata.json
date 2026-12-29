@@ -1,0 +1,6 @@
+{
+  "name": "Baby AI",
+  "description": "Offline-first futuristic personal voice assistant with Urdu, Roman Urdu, and English support, local GGUF model manager, female TTS, Android phone actions, and automatic online AI switching.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
