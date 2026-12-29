@@ -13,8 +13,8 @@ android {
   compileSdk { version = release(37) { minorApiLevel = 0 } }
 
   defaultConfig {
-    applicationId = "com.aistudio.babyai.vrkqtx"
-    minSdk = 24
+    applicationId = "com.rehman.babyai"
+    minSdk = 26
     targetSdk = 37
     versionCode = 1
     versionName = "1.0"

@@ -55,15 +55,10 @@ import coil.compose.AsyncImage
 import com.example.R
 import com.example.data.db.ConversationEntity
 import com.example.ui.components.GlassCard
-import com.example.ui.theme.AuroraCyan
 import com.example.ui.theme.CoralError
 import com.example.ui.theme.ElectricViolet
 import com.example.ui.theme.EmeraldOnline
 import com.example.ui.theme.IceWhite
-import com.example.ui.theme.MidnightViolet
-import com.example.ui.theme.OutlineSubtle
-import com.example.ui.theme.OutlineViolet
-import com.example.ui.theme.SurfaceIndigo
 
 @Composable
 fun HistoryScreen(
@@ -109,17 +104,17 @@ fun HistoryScreen(
                     Text(
                         text = "Chat History",
                         style = MaterialTheme.typography.headlineLarge,
-                        color = IceWhite
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                     Text(
                         text = "${conversations.size} saved locally",
                         style = MaterialTheme.typography.labelMedium,
-                        color = AuroraCyan
+                        color = MaterialTheme.colorScheme.tertiary
                     )
                 }
                 Row {
                     IconButton(onClick = onNewChat, modifier = Modifier.testTag("history_new_chat_btn")) {
-                        Icon(Icons.Rounded.AddComment, stringResource(R.string.cd_new_chat), tint = AuroraCyan)
+                        Icon(Icons.Rounded.AddComment, stringResource(R.string.cd_new_chat), tint = MaterialTheme.colorScheme.tertiary)
                     }
                     if (conversations.isNotEmpty()) {
                         IconButton(
@@ -138,8 +133,8 @@ fun HistoryScreen(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
-                color = EmeraldOnline.copy(alpha = 0.10f),
-                border = BorderStroke(1.dp, EmeraldOnline.copy(alpha = 0.35f))
+                color = EmeraldOnline.copy(alpha = 0.12f),
+                border = BorderStroke(1.dp, EmeraldOnline.copy(alpha = 0.40f))
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -150,7 +145,7 @@ fun HistoryScreen(
                     Text(
                         text = stringResource(R.string.privacy_banner),
                         style = MaterialTheme.typography.bodySmall,
-                        color = IceWhite
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
@@ -164,17 +159,17 @@ fun HistoryScreen(
                     .fillMaxWidth()
                     .testTag("history_search_field"),
                 placeholder = { Text("Search local conversations…", color = MaterialTheme.colorScheme.onSurfaceVariant) },
-                leadingIcon = { Icon(Icons.Rounded.Search, null, tint = AuroraCyan) },
+                leadingIcon = { Icon(Icons.Rounded.Search, null, tint = MaterialTheme.colorScheme.tertiary) },
                 singleLine = true,
                 shape = RoundedCornerShape(18.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = ElectricViolet,
-                    unfocusedBorderColor = OutlineViolet,
-                    focusedContainerColor = MidnightViolet,
-                    unfocusedContainerColor = MidnightViolet,
-                    focusedTextColor = IceWhite,
-                    unfocusedTextColor = IceWhite,
-                    cursorColor = AuroraCyan
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    cursorColor = MaterialTheme.colorScheme.tertiary
                 )
             )
 
@@ -204,7 +199,7 @@ fun HistoryScreen(
                     Text(
                         text = if (searchQuery.isBlank()) "Your local vault is empty" else "No matching chats found",
                         style = MaterialTheme.typography.titleLarge,
-                        color = IceWhite
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
@@ -240,7 +235,7 @@ fun HistoryScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("history_card_${session.id}"),
-                            borderColor = OutlineSubtle,
+                            borderColor = MaterialTheme.colorScheme.outlineVariant,
                             onClick = { onOpenConversation(session.id) }
                         ) {
                             Row(
@@ -251,7 +246,7 @@ fun HistoryScreen(
                                     Text(
                                         text = session.title,
                                         style = MaterialTheme.typography.titleMedium,
-                                        color = IceWhite,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -272,12 +267,12 @@ fun HistoryScreen(
                                     ) {
                                         Surface(
                                             shape = CircleShape,
-                                            color = SurfaceIndigo
+                                            color = MaterialTheme.colorScheme.surfaceContainerHigh
                                         ) {
                                             Text(
                                                 text = session.modeLabel,
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = AuroraCyan,
+                                                color = MaterialTheme.colorScheme.tertiary,
                                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                             )
                                         }
@@ -309,8 +304,8 @@ fun HistoryScreen(
     if (showClearDialog) {
         AlertDialog(
             onDismissRequest = { showClearDialog = false },
-            containerColor = MidnightViolet,
-            title = { Text("Delete all chat history?", color = IceWhite) },
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            title = { Text("Delete all chat history?", color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 Text(
                     "All ${conversations.size} local conversations and messages will be permanently deleted from this device.",
@@ -331,7 +326,7 @@ fun HistoryScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showClearDialog = false }) {
-                    Text(stringResource(R.string.btn_cancel), color = AuroraCyan)
+                    Text(stringResource(R.string.btn_cancel), color = MaterialTheme.colorScheme.tertiary)
                 }
             }
         )

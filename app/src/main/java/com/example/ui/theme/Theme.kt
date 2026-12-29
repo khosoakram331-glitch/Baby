@@ -4,8 +4,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.dp
+
+val LocalIsDarkTheme = staticCompositionLocalOf { true }
 
 private val BabyAiDarkColorScheme = darkColorScheme(
     primary = ElectricViolet,
@@ -37,6 +42,36 @@ private val BabyAiDarkColorScheme = darkColorScheme(
     onError = ObsidianBlack,
 )
 
+private val BabyAiLightColorScheme = lightColorScheme(
+    primary = DeepVioletPrimary,
+    onPrimary = IceWhite,
+    primaryContainer = LightPrimaryContainer,
+    onPrimaryContainer = LightTextPrimary,
+    secondary = DeepSapphireSecondary,
+    onSecondary = IceWhite,
+    secondaryContainer = LightSecondaryContainer,
+    onSecondaryContainer = LightTextPrimary,
+    tertiary = DeepCyanTertiary,
+    onTertiary = IceWhite,
+    tertiaryContainer = LightTertiaryContainer,
+    onTertiaryContainer = LightTextPrimary,
+    background = LightCanvas,
+    onBackground = LightTextPrimary,
+    surface = LightSurface,
+    onSurface = LightTextPrimary,
+    surfaceVariant = LightSurfaceVariant,
+    onSurfaceVariant = LightTextMuted,
+    surfaceContainerLowest = LightSurface,
+    surfaceContainerLow = LightSurfaceContainer,
+    surfaceContainer = LightSurfaceVariant,
+    surfaceContainerHigh = LightSurfaceHigh,
+    surfaceContainerHighest = LightOutlineSubtle,
+    outline = LightOutline,
+    outlineVariant = LightOutlineSubtle,
+    error = CoralError,
+    onError = LightTextPrimary,
+)
+
 val BabyAiShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
@@ -47,12 +82,15 @@ val BabyAiShapes = Shapes(
 
 @Composable
 fun BabyAiTheme(
+    darkTheme: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    MaterialTheme(
-        colorScheme = BabyAiDarkColorScheme,
-        typography = AppTypography,
-        shapes = BabyAiShapes,
-        content = content
-    )
+    CompositionLocalProvider(LocalIsDarkTheme provides darkTheme) {
+        MaterialTheme(
+            colorScheme = if (darkTheme) BabyAiDarkColorScheme else BabyAiLightColorScheme,
+            typography = AppTypography,
+            shapes = BabyAiShapes,
+            content = content
+        )
+    }
 }

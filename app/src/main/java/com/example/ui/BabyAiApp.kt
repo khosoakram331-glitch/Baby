@@ -67,13 +67,9 @@ import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.StudioScreen
 import com.example.ui.screens.ToolsScreen
-import com.example.ui.theme.AuroraCyan
-import com.example.ui.theme.DeepSpace
-import com.example.ui.theme.DeepVioletContainer
+import androidx.compose.material3.MaterialTheme
 import com.example.ui.theme.ElectricViolet
 import com.example.ui.theme.IceWhite
-import com.example.ui.theme.MidnightViolet
-import com.example.ui.theme.MutedLavender
 import kotlinx.coroutines.launch
 
 private data class NavDestination(
@@ -197,7 +193,7 @@ fun BabyAiApp(viewModel: BabyAiViewModel) {
                 bottomBar = {
                     if (!useRail) {
                         NavigationBar(
-                            containerColor = DeepSpace.copy(alpha = 0.94f),
+                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
                             tonalElevation = 0.dp,
                             modifier = Modifier.navigationBarsPadding()
                         ) {
@@ -215,11 +211,11 @@ fun BabyAiApp(viewModel: BabyAiViewModel) {
                                     },
                                     label = { Text(stringResource(item.labelRes), maxLines = 1) },
                                     colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = AuroraCyan,
-                                        selectedTextColor = IceWhite,
-                                        indicatorColor = DeepVioletContainer,
-                                        unselectedIconColor = MutedLavender,
-                                        unselectedTextColor = MutedLavender
+                                        selectedIconColor = MaterialTheme.colorScheme.tertiary,
+                                        selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 )
                             }
@@ -234,7 +230,7 @@ fun BabyAiApp(viewModel: BabyAiViewModel) {
                 ) {
                     if (useRail) {
                         NavigationRail(
-                            containerColor = DeepSpace.copy(alpha = 0.92f)
+                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)
                         ) {
                             navItems.forEach { item ->
                                 val selected = currentScreen == item.screen
@@ -250,11 +246,11 @@ fun BabyAiApp(viewModel: BabyAiViewModel) {
                                     },
                                     label = { Text(stringResource(item.labelRes), maxLines = 1) },
                                     colors = NavigationRailItemDefaults.colors(
-                                        selectedIconColor = AuroraCyan,
-                                        selectedTextColor = IceWhite,
-                                        indicatorColor = DeepVioletContainer,
-                                        unselectedIconColor = MutedLavender,
-                                        unselectedTextColor = MutedLavender
+                                        selectedIconColor = MaterialTheme.colorScheme.tertiary,
+                                        selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 )
                             }
@@ -372,6 +368,7 @@ fun BabyAiApp(viewModel: BabyAiViewModel) {
                                     totalMessageCount = totalMessageCount,
                                     onLanguageSelected = viewModel::setLanguage,
                                     onNetworkModeSelected = viewModel::setNetworkMode,
+                                    onThemeModeSelected = viewModel::setThemeMode,
                                     onAutoSpeakChanged = viewModel::setAutoSpeak,
                                     onSpeechRateChanged = viewModel::setSpeechRate,
                                     onSpeechPitchChanged = viewModel::setSpeechPitch,
@@ -399,9 +396,9 @@ fun BabyAiApp(viewModel: BabyAiViewModel) {
     if (showMicRationale) {
         AlertDialog(
             onDismissRequest = { showMicRationale = false },
-            containerColor = MidnightViolet,
-            title = { Text("Allow Microphone Access?", color = IceWhite) },
-            text = { Text(stringResource(R.string.mic_permission_rationale), color = MutedLavender) },
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            title = { Text("Allow Microphone Access?", color = MaterialTheme.colorScheme.onSurface) },
+            text = { Text(stringResource(R.string.mic_permission_rationale), color = MaterialTheme.colorScheme.onSurfaceVariant) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -416,7 +413,7 @@ fun BabyAiApp(viewModel: BabyAiViewModel) {
             },
             dismissButton = {
                 TextButton(onClick = { showMicRationale = false }) {
-                    Text(stringResource(R.string.btn_cancel), color = AuroraCyan)
+                    Text(stringResource(R.string.btn_cancel), color = MaterialTheme.colorScheme.tertiary)
                 }
             }
         )

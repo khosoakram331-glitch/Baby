@@ -61,22 +61,19 @@ import com.example.core.GgufModelInfo
 import com.example.core.ModelCompatibility
 import com.example.core.NetworkStatus
 import com.example.core.TtsVoiceOption
+import androidx.compose.material.icons.rounded.Palette
+import com.example.data.db.AppThemeMode
 import com.example.data.db.AssistantLanguage
 import com.example.data.db.BabyAiPreferences
 import com.example.data.db.NetworkModePreference
 import com.example.ui.components.GlassCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.theme.AmberOffline
-import com.example.ui.theme.AuroraCyan
 import com.example.ui.theme.CoralError
 import com.example.ui.theme.CyberSapphire
 import com.example.ui.theme.ElectricViolet
 import com.example.ui.theme.EmeraldOnline
 import com.example.ui.theme.IceWhite
-import com.example.ui.theme.MidnightViolet
-import com.example.ui.theme.OutlineSubtle
-import com.example.ui.theme.OutlineViolet
-import com.example.ui.theme.SurfaceIndigo
 import java.util.Locale
 
 @Composable
@@ -93,6 +90,7 @@ fun SettingsScreen(
     totalMessageCount: Int,
     onLanguageSelected: (AssistantLanguage) -> Unit,
     onNetworkModeSelected: (NetworkModePreference) -> Unit,
+    onThemeModeSelected: (AppThemeMode) -> Unit,
     onAutoSpeakChanged: (Boolean) -> Unit,
     onSpeechRateChanged: (Float) -> Unit,
     onSpeechPitchChanged: (Float) -> Unit,
@@ -137,13 +135,57 @@ fun SettingsScreen(
                 Text(
                     text = "Settings",
                     style = MaterialTheme.typography.headlineLarge,
-                    color = IceWhite
+                    color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
-                    text = "Offline AI model, female voice, network & privacy",
+                    text = "Theme, offline AI model, female voice, network & privacy",
                     style = MaterialTheme.typography.labelMedium,
-                    color = AuroraCyan
+                    color = MaterialTheme.colorScheme.tertiary
                 )
+            }
+
+            // 0. Appearance (Dark / Light / System Theme)
+            GlassCard(
+                modifier = Modifier.fillMaxWidth(),
+                borderColor = MaterialTheme.colorScheme.outlineVariant
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(Icons.Rounded.Palette, null, tint = MaterialTheme.colorScheme.tertiary)
+                    SectionHeader("Appearance", "Switch between Dark, Light, or System theme")
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    AppThemeMode.entries.forEach { mode ->
+                        val selected = prefs.themeMode == mode
+                        Surface(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("theme_chip_${mode.code}"),
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (selected) ElectricViolet else MaterialTheme.colorScheme.surfaceContainerHigh,
+                            border = BorderStroke(
+                                1.dp,
+                                if (selected) ElectricViolet else MaterialTheme.colorScheme.outlineVariant
+                            ),
+                            onClick = { onThemeModeSelected(mode) }
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    mode.label,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = if (selected) IceWhite else MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        }
+                    }
+                }
             }
 
             // 1. Offline AI Model (GGUF / llama.cpp Manager)
@@ -155,7 +197,7 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(Icons.Rounded.Memory, null, tint = AuroraCyan)
+                    Icon(Icons.Rounded.Memory, null, tint = MaterialTheme.colorScheme.tertiary)
                     SectionHeader(
                         "Offline AI Model (GGUF)",
                         "llama.cpp compatible binary header validator & local storage"
@@ -165,7 +207,7 @@ fun SettingsScreen(
 
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = SurfaceIndigo,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     border = BorderStroke(
                         1.dp,
                         if (isNativeLlamaLoaded) EmeraldOnline.copy(alpha = 0.5f) else AmberOffline.copy(alpha = 0.45f)
@@ -179,7 +221,7 @@ fun SettingsScreen(
                             "Native runtime: libllama_jni.so not bundled yet. You can import and validate any .gguf model file now; Baby AI answers offline using its built-in Urdu/Roman Urdu/English engine until llama.cpp NDK library is compiled into the APK."
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        color = IceWhite,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(12.dp)
                     )
                 }
@@ -194,16 +236,16 @@ fun SettingsScreen(
                     }
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = MidnightViolet,
+                        color = MaterialTheme.colorScheme.surfaceContainer,
                         border = BorderStroke(1.dp, compatColor.copy(alpha = 0.5f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(importedModel.modelName, style = MaterialTheme.typography.titleSmall, color = IceWhite)
+                            Text(importedModel.modelName, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
                             Text(
                                 text = "GGUF v${importedModel.formatVersion} • Arch: ${importedModel.architecture} • ${String.format(Locale.US, "%.1f", importedModel.fileSizeMb)} MB",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = AuroraCyan
+                                color = MaterialTheme.colorScheme.tertiary
                             )
                             Text(
                                 text = "Tensors: ${importedModel.tensorCount} • Context: ${importedModel.contextLength ?: "auto"} • Est. RAM: ${importedModel.estimatedRamMb} MB",
@@ -266,12 +308,12 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(Icons.Rounded.RecordVoiceOver, null, tint = AuroraCyan)
+                    Icon(Icons.Rounded.RecordVoiceOver, null, tint = MaterialTheme.colorScheme.tertiary)
                     SectionHeader("Female Voice & Language", "Offline Text-to-Speech & Speech Recognition")
                 }
                 Spacer(modifier = Modifier.height(12.dp))
 
-                Text("Assistant Language", style = MaterialTheme.typography.labelLarge, color = IceWhite)
+                Text("Assistant Language", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -282,12 +324,16 @@ fun SettingsScreen(
                         Surface(
                             modifier = Modifier.weight(1f).height(48.dp),
                             shape = RoundedCornerShape(12.dp),
-                            color = if (selected) ElectricViolet else SurfaceIndigo,
-                            border = BorderStroke(1.dp, if (selected) ElectricViolet else OutlineSubtle),
+                            color = if (selected) ElectricViolet else MaterialTheme.colorScheme.surfaceContainerHigh,
+                            border = BorderStroke(1.dp, if (selected) ElectricViolet else MaterialTheme.colorScheme.outlineVariant),
                             onClick = { onLanguageSelected(lang) }
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Text(lang.nativeLabel, style = MaterialTheme.typography.labelLarge, color = IceWhite)
+                                Text(
+                                    lang.nativeLabel,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = if (selected) IceWhite else MaterialTheme.colorScheme.onSurface
+                                )
                             }
                         }
                     }
@@ -296,7 +342,7 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 // Voice Picker
-                Text("Voice Selection (Female prioritized)", style = MaterialTheme.typography.labelLarge, color = IceWhite)
+                Text("Voice Selection (Female prioritized)", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(modifier = Modifier.height(6.dp))
                 Box {
                     val currentLabel = availableVoices
@@ -307,7 +353,7 @@ fun SettingsScreen(
                         onClick = { voiceMenuExpanded = true },
                         modifier = Modifier.fillMaxWidth().height(48.dp).testTag("voice_picker_btn")
                     ) {
-                        Text(currentLabel, color = IceWhite, maxLines = 1)
+                        Text(currentLabel, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
                     }
                     DropdownMenu(
                         expanded = voiceMenuExpanded,
@@ -392,9 +438,9 @@ fun SettingsScreen(
                         onClick = onOpenTtsSettings,
                         modifier = Modifier.height(48.dp)
                     ) {
-                        Icon(Icons.Rounded.Settings, null, tint = AuroraCyan, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.Settings, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("TTS Packs", color = IceWhite)
+                        Text("TTS Packs", color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
                 Spacer(modifier = Modifier.height(6.dp))
@@ -402,7 +448,7 @@ fun SettingsScreen(
                     onClick = onOpenVoiceInputSettings,
                     modifier = Modifier.fillMaxWidth().height(48.dp)
                 ) {
-                    Text("Manage Offline Speech Input Packs", color = AuroraCyan)
+                    Text("Manage Offline Speech Input Packs", color = MaterialTheme.colorScheme.tertiary)
                 }
             }
 
@@ -412,7 +458,7 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(Icons.Rounded.Wifi, null, tint = AuroraCyan)
+                    Icon(Icons.Rounded.Wifi, null, tint = MaterialTheme.colorScheme.tertiary)
                     SectionHeader(
                         "Network & AI Mode",
                         "Live status: ${if (networkStatus.isConnected) "Connected (${networkStatus.transportLabel})" else "Offline"}"
@@ -428,15 +474,15 @@ fun SettingsScreen(
                         Surface(
                             modifier = Modifier.weight(1f).height(48.dp),
                             shape = RoundedCornerShape(12.dp),
-                            color = if (selected) ElectricViolet else SurfaceIndigo,
-                            border = BorderStroke(1.dp, if (selected) ElectricViolet else OutlineSubtle),
+                            color = if (selected) ElectricViolet else MaterialTheme.colorScheme.surfaceContainerHigh,
+                            border = BorderStroke(1.dp, if (selected) ElectricViolet else MaterialTheme.colorScheme.outlineVariant),
                             onClick = { onNetworkModeSelected(mode) }
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Text(
                                     mode.label.replace(" Mode", ""),
                                     style = MaterialTheme.typography.labelLarge,
-                                    color = IceWhite
+                                    color = if (selected) IceWhite else MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -474,7 +520,7 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = SurfaceIndigo,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -493,7 +539,7 @@ fun SettingsScreen(
                                 tint = if (hasMicPermission) EmeraldOnline else AmberOffline
                             )
                             Column {
-                                Text("Microphone", style = MaterialTheme.typography.bodyMedium, color = IceWhite)
+                                Text("Microphone", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                                 Text(
                                     if (hasMicPermission) "Allowed (foreground tap only)" else "Not granted",
                                     style = MaterialTheme.typography.labelSmall,
@@ -503,7 +549,7 @@ fun SettingsScreen(
                         }
                         if (!hasMicPermission) {
                             OutlinedButton(onClick = onRequestMicPermission) {
-                                Text("Allow", color = AuroraCyan)
+                                Text("Allow", color = MaterialTheme.colorScheme.tertiary)
                             }
                         }
                     }
@@ -554,8 +600,8 @@ fun SettingsScreen(
     if (showClearChatsDialog) {
         AlertDialog(
             onDismissRequest = { showClearChatsDialog = false },
-            containerColor = MidnightViolet,
-            title = { Text("Delete all chat history?", color = IceWhite) },
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            title = { Text("Delete all chat history?", color = MaterialTheme.colorScheme.onSurface) },
             text = { Text("This permanently erases all local chats from this device.", color = MaterialTheme.colorScheme.onSurfaceVariant) },
             confirmButton = {
                 Button(
@@ -567,7 +613,7 @@ fun SettingsScreen(
                 ) { Text("Delete", color = IceWhite) }
             },
             dismissButton = {
-                TextButton(onClick = { showClearChatsDialog = false }) { Text("Cancel", color = AuroraCyan) }
+                TextButton(onClick = { showClearChatsDialog = false }) { Text("Cancel", color = MaterialTheme.colorScheme.tertiary) }
             }
         )
     }
@@ -575,8 +621,8 @@ fun SettingsScreen(
     if (showClearRemindersDialog) {
         AlertDialog(
             onDismissRequest = { showClearRemindersDialog = false },
-            containerColor = MidnightViolet,
-            title = { Text("Delete all reminders?", color = IceWhite) },
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            title = { Text("Delete all reminders?", color = MaterialTheme.colorScheme.onSurface) },
             text = { Text("This removes all locally saved reminders from Baby AI.", color = MaterialTheme.colorScheme.onSurfaceVariant) },
             confirmButton = {
                 Button(
@@ -588,7 +634,7 @@ fun SettingsScreen(
                 ) { Text("Delete", color = IceWhite) }
             },
             dismissButton = {
-                TextButton(onClick = { showClearRemindersDialog = false }) { Text("Cancel", color = AuroraCyan) }
+                TextButton(onClick = { showClearRemindersDialog = false }) { Text("Cancel", color = MaterialTheme.colorScheme.tertiary) }
             }
         )
     }
@@ -607,17 +653,17 @@ private fun SettingSlider(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(label, style = MaterialTheme.typography.bodySmall, color = IceWhite)
-            Text(valueText, style = MaterialTheme.typography.labelMedium, color = AuroraCyan)
+            Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+            Text(valueText, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary)
         }
         Slider(
             value = value,
             onValueChange = onValueChange,
             valueRange = valueRange,
             colors = SliderDefaults.colors(
-                thumbColor = AuroraCyan,
+                thumbColor = MaterialTheme.colorScheme.tertiary,
                 activeTrackColor = ElectricViolet,
-                inactiveTrackColor = OutlineSubtle
+                inactiveTrackColor = MaterialTheme.colorScheme.outlineVariant
             )
         )
     }
@@ -638,7 +684,7 @@ private fun SwitchRow(
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(title, style = MaterialTheme.typography.bodyMedium, color = IceWhite)
+            Text(title, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Switch(

@@ -23,6 +23,7 @@ import com.example.core.PhoneActionController
 import com.example.core.StudioArtStyle
 import com.example.core.TtsVoiceOption
 import com.example.core.VoiceEngine
+import com.example.data.db.AppThemeMode
 import com.example.data.db.AssistantLanguage
 import com.example.data.db.BabyAiDatabase
 import com.example.data.db.BabyAiPreferences
@@ -555,6 +556,10 @@ class BabyAiViewModel(application: Application) : AndroidViewModel(application) 
 
     fun setNetworkMode(mode: NetworkModePreference) {
         viewModelScope.launch { settingsStore.setNetworkMode(mode) }
+    }
+
+    fun setThemeMode(mode: AppThemeMode) {
+        viewModelScope.launch { settingsStore.setThemeMode(mode) }
     }
 
     fun setAutoSpeak(enabled: Boolean) {

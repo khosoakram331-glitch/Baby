@@ -71,18 +71,13 @@ import com.example.core.GeneratedMediaItem
 import com.example.core.StudioArtStyle
 import com.example.ui.components.GlassCard
 import com.example.ui.components.SectionHeader
-import com.example.ui.theme.AuroraCyan
 import com.example.ui.theme.CoralError
 import com.example.ui.theme.CyberSapphire
 import com.example.ui.theme.ElectricViolet
 import com.example.ui.theme.EmeraldOnline
 import com.example.ui.theme.IceWhite
-import com.example.ui.theme.MidnightViolet
 import com.example.ui.theme.ObsidianBlack
-import com.example.ui.theme.OutlineSubtle
-import com.example.ui.theme.OutlineViolet
 import com.example.ui.theme.RoseGlow
-import com.example.ui.theme.SurfaceIndigo
 import java.io.File
 
 private val promptIdeas = listOf(
@@ -146,12 +141,12 @@ fun StudioScreen(
                     Text(
                         text = "AI Studio",
                         style = MaterialTheme.typography.headlineLarge,
-                        color = IceWhite
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                     Text(
                         text = "100% Free & Offline Photo + Video",
                         style = MaterialTheme.typography.labelMedium,
-                        color = AuroraCyan
+                        color = MaterialTheme.colorScheme.tertiary
                     )
                 }
                 Surface(
@@ -174,15 +169,15 @@ fun StudioScreen(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
-                color = SurfaceIndigo.copy(alpha = 0.85f),
-                border = BorderStroke(1.dp, OutlineViolet)
+                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.9f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
             ) {
                 Row(
                     modifier = Modifier.padding(12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Rounded.Info, null, tint = AuroraCyan, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Info, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))
                     Text(
                         text = "Data OFF ho tab bhi real 1080p PNG photos aur H.264 MP4 videos phone par free bante hain (no watermark). Photorealistic neural AI images/video ke liye cloud GPU ya heavy offline model zaroori hota hai.",
                         style = MaterialTheme.typography.bodySmall,
@@ -207,7 +202,12 @@ fun StudioScreen(
                             .fillMaxSize()
                             .background(
                                 if (!isVideoMode) Brush.horizontalGradient(listOf(ElectricViolet, CyberSapphire))
-                                else Brush.horizontalGradient(listOf(SurfaceIndigo, SurfaceIndigo))
+                                else Brush.horizontalGradient(
+                                    listOf(
+                                        MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        MaterialTheme.colorScheme.surfaceContainerHigh
+                                    )
+                                )
                             ),
                         contentAlignment = Alignment.Center
                     ) {
@@ -215,8 +215,17 @@ fun StudioScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Icon(Icons.Rounded.Image, null, tint = IceWhite, modifier = Modifier.size(18.dp))
-                            Text("Photo (PNG)", style = MaterialTheme.typography.labelLarge, color = IceWhite)
+                            Icon(
+                                Icons.Rounded.Image,
+                                null,
+                                tint = if (!isVideoMode) IceWhite else MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                "Photo (PNG)",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = if (!isVideoMode) IceWhite else MaterialTheme.colorScheme.onSurface
+                            )
                         }
                     }
                 }
@@ -231,7 +240,12 @@ fun StudioScreen(
                             .fillMaxSize()
                             .background(
                                 if (isVideoMode) Brush.horizontalGradient(listOf(RoseGlow, ElectricViolet))
-                                else Brush.horizontalGradient(listOf(SurfaceIndigo, SurfaceIndigo))
+                                else Brush.horizontalGradient(
+                                    listOf(
+                                        MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        MaterialTheme.colorScheme.surfaceContainerHigh
+                                    )
+                                )
                             ),
                         contentAlignment = Alignment.Center
                     ) {
@@ -239,8 +253,17 @@ fun StudioScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Icon(Icons.Rounded.MovieCreation, null, tint = IceWhite, modifier = Modifier.size(18.dp))
-                            Text("Video (MP4)", style = MaterialTheme.typography.labelLarge, color = IceWhite)
+                            Icon(
+                                Icons.Rounded.MovieCreation,
+                                null,
+                                tint = if (isVideoMode) IceWhite else MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                "Video (MP4)",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = if (isVideoMode) IceWhite else MaterialTheme.colorScheme.onSurface
+                            )
                         }
                     }
                 }
@@ -251,7 +274,7 @@ fun StudioScreen(
                 selectedPreview?.let { item ->
                     GlassCard(
                         modifier = Modifier.fillMaxWidth(),
-                        borderColor = AuroraCyan.copy(alpha = 0.55f)
+                        borderColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.55f)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -261,13 +284,13 @@ fun StudioScreen(
                             Text(
                                 text = item.title,
                                 style = MaterialTheme.typography.titleMedium,
-                                color = IceWhite,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f)
                             )
                             IconButton(onClick = { onSelectPreview(null) }) {
-                                Icon(Icons.Rounded.Close, "Close preview", tint = IceWhite)
+                                Icon(Icons.Rounded.Close, "Close preview", tint = MaterialTheme.colorScheme.onSurface)
                             }
                         }
 
@@ -280,25 +303,53 @@ fun StudioScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             if (item.isVideo) {
-                                AndroidView(
-                                    factory = { ctx ->
-                                        VideoView(ctx).apply {
-                                            setOnPreparedListener { mp ->
-                                                mp.isLooping = true
-                                                start()
+                                var videoError by remember(item.filePath) { mutableStateOf(false) }
+                                if (videoError) {
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                                        modifier = Modifier.padding(16.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Rounded.MovieCreation,
+                                            contentDescription = "Video playback error",
+                                            tint = CoralError,
+                                            modifier = Modifier.size(36.dp)
+                                        )
+                                        Text(
+                                            text = "Is device par yeh MP4 preview play nahi ho saka. Share ya Save karke Gallery player mein kholein.",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = IceWhite
+                                        )
+                                    }
+                                } else {
+                                    AndroidView(
+                                        factory = { ctx ->
+                                            VideoView(ctx).apply {
+                                                setOnPreparedListener { mp ->
+                                                    mp.isLooping = true
+                                                    start()
+                                                }
+                                                setOnErrorListener { _, _, _ ->
+                                                    videoError = true
+                                                    true
+                                                }
                                             }
-                                        }
-                                    },
-                                    update = { view ->
-                                        val targetUri = Uri.fromFile(File(item.filePath))
-                                        if (view.tag != item.filePath) {
-                                            view.tag = item.filePath
-                                            view.setVideoURI(targetUri)
-                                            view.start()
-                                        }
-                                    },
-                                    modifier = Modifier.fillMaxSize()
-                                )
+                                        },
+                                        update = { view ->
+                                            val targetUri = Uri.fromFile(File(item.filePath))
+                                            if (view.tag != item.filePath) {
+                                                view.tag = item.filePath
+                                                view.setVideoURI(targetUri)
+                                                view.start()
+                                            }
+                                        },
+                                        onRelease = { view ->
+                                            try { view.stopPlayback() } catch (_: Exception) {}
+                                        },
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                }
                             } else {
                                 AsyncImage(
                                     model = File(item.filePath),
@@ -319,7 +370,7 @@ fun StudioScreen(
                                 modifier = Modifier.weight(1f).height(48.dp).testTag("studio_save_btn"),
                                 colors = ButtonDefaults.buttonColors(containerColor = ElectricViolet)
                             ) {
-                                Icon(Icons.Rounded.Download, null, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Rounded.Download, null, tint = IceWhite, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text("Save", color = IceWhite)
                             }
@@ -327,9 +378,9 @@ fun StudioScreen(
                                 onClick = { onShare(item) },
                                 modifier = Modifier.weight(1f).height(48.dp).testTag("studio_share_btn")
                             ) {
-                                Icon(Icons.Rounded.Share, null, tint = AuroraCyan, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Rounded.Share, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Share", color = IceWhite)
+                                Text("Share", color = MaterialTheme.colorScheme.onSurface)
                             }
                             IconButton(
                                 onClick = { onDelete(item) },
@@ -354,9 +405,9 @@ fun StudioScreen(
                     shape = RoundedCornerShape(14.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = ElectricViolet,
-                        unfocusedBorderColor = OutlineViolet,
-                        focusedTextColor = IceWhite,
-                        unfocusedTextColor = IceWhite
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     )
                 )
 
@@ -364,14 +415,14 @@ fun StudioScreen(
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(promptIdeas) { idea ->
                         Surface(
-                            modifier = Modifier.height(44.dp),
+                            modifier = Modifier.height(48.dp),
                             shape = CircleShape,
-                            color = SurfaceIndigo,
-                            border = BorderStroke(1.dp, OutlineSubtle),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                             onClick = { promptText = idea }
                         ) {
                             Box(modifier = Modifier.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-                                Text(idea, style = MaterialTheme.typography.bodySmall, color = IceWhite)
+                                Text(idea, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                             }
                         }
                     }
@@ -386,15 +437,15 @@ fun StudioScreen(
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = AuroraCyan,
-                        unfocusedBorderColor = OutlineViolet,
-                        focusedTextColor = IceWhite,
-                        unfocusedTextColor = IceWhite
+                        focusedBorderColor = MaterialTheme.colorScheme.tertiary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     )
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
-                Text("Art Style", style = MaterialTheme.typography.labelLarge, color = IceWhite)
+                Text("Art Style", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(modifier = Modifier.height(6.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(StudioArtStyle.entries) { style ->
@@ -402,12 +453,12 @@ fun StudioScreen(
                         Surface(
                             modifier = Modifier.height(48.dp),
                             shape = RoundedCornerShape(12.dp),
-                            color = if (selected) Color(style.accentHex).copy(alpha = 0.25f) else SurfaceIndigo,
-                            border = BorderStroke(1.dp, if (selected) Color(style.accentHex) else OutlineSubtle),
+                            color = if (selected) Color(style.accentHex).copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceContainerHigh,
+                            border = BorderStroke(1.dp, if (selected) Color(style.accentHex) else MaterialTheme.colorScheme.outlineVariant),
                             onClick = { selectedStyle = style }
                         ) {
                             Box(modifier = Modifier.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
-                                Text(style.label, style = MaterialTheme.typography.labelLarge, color = IceWhite)
+                                Text(style.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
                             }
                         }
                     }
@@ -422,11 +473,15 @@ fun StudioScreen(
                                 Surface(
                                     modifier = Modifier.weight(1f).height(48.dp),
                                     shape = RoundedCornerShape(12.dp),
-                                    color = if (selected) ElectricViolet else SurfaceIndigo,
+                                    color = if (selected) ElectricViolet else MaterialTheme.colorScheme.surfaceContainerHigh,
                                     onClick = { isVerticalReel = vert }
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
-                                        Text(label, style = MaterialTheme.typography.labelLarge, color = IceWhite)
+                                        Text(
+                                            label,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = if (selected) IceWhite else MaterialTheme.colorScheme.onSurface
+                                        )
                                     }
                                 }
                             }
@@ -437,11 +492,15 @@ fun StudioScreen(
                                 Surface(
                                     modifier = Modifier.weight(1f).height(48.dp),
                                     shape = RoundedCornerShape(12.dp),
-                                    color = if (selected) CyberSapphire else SurfaceIndigo,
+                                    color = if (selected) CyberSapphire else MaterialTheme.colorScheme.surfaceContainerHigh,
                                     onClick = { videoDurationSec = secs }
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
-                                        Text("${secs}s", style = MaterialTheme.typography.labelLarge, color = IceWhite)
+                                        Text(
+                                            "${secs}s",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = if (selected) IceWhite else MaterialTheme.colorScheme.onSurface
+                                        )
                                     }
                                 }
                             }
@@ -454,11 +513,11 @@ fun StudioScreen(
                             },
                             modifier = Modifier.fillMaxWidth().height(48.dp).testTag("studio_pick_photo_btn")
                         ) {
-                            Icon(Icons.Rounded.Image, null, tint = AuroraCyan, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.Image, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 if (pickedPhotoUri == null) "Animate My Photo (Optional)" else "Photo Selected ✓ (Tap to change)",
-                                color = IceWhite
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                         if (pickedPhotoUri != null) {
@@ -466,7 +525,7 @@ fun StudioScreen(
                                 onClick = { pickedPhotoUri = null },
                                 modifier = Modifier.height(48.dp)
                             ) {
-                                Text("Use AI Scene Instead", color = AuroraCyan)
+                                Text("Use AI Scene Instead", color = MaterialTheme.colorScheme.tertiary)
                             }
                         }
                     }
@@ -478,14 +537,14 @@ fun StudioScreen(
                     LinearProgressIndicator(
                         progress = { generationProgress.coerceIn(0.05f, 1f) },
                         modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape),
-                        color = AuroraCyan,
-                        trackColor = OutlineSubtle
+                        color = MaterialTheme.colorScheme.tertiary,
+                        trackColor = MaterialTheme.colorScheme.outlineVariant
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = if (isVideoMode) "Rendering MP4 offline… ${(generationProgress * 100).toInt()}%" else "Generating HD PNG offline…",
                         style = MaterialTheme.typography.labelMedium,
-                        color = AuroraCyan
+                        color = MaterialTheme.colorScheme.tertiary
                     )
                 } else {
                     Button(
@@ -507,12 +566,12 @@ fun StudioScreen(
                             containerColor = if (isVideoMode) RoseGlow else ElectricViolet
                         )
                     ) {
-                        Icon(Icons.Rounded.AutoAwesome, null, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Rounded.AutoAwesome, null, tint = IceWhite, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             if (isVideoMode) "Create Free Offline Video" else "Create Free Offline Photo",
                             style = MaterialTheme.typography.labelLarge,
-                            color = ObsidianBlack
+                            color = IceWhite
                         )
                     }
                 }
@@ -529,10 +588,10 @@ fun StudioScreen(
                                 .height(152.dp)
                                 .testTag("studio_item_${item.id}"),
                             shape = RoundedCornerShape(16.dp),
-                            color = MidnightViolet,
+                            color = MaterialTheme.colorScheme.surfaceContainer,
                             border = BorderStroke(
                                 1.dp,
-                                if (selectedPreview?.id == item.id) AuroraCyan else OutlineSubtle
+                                if (selectedPreview?.id == item.id) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.outlineVariant
                             ),
                             onClick = { onSelectPreview(item) }
                         ) {
@@ -548,7 +607,7 @@ fun StudioScreen(
                                         Icon(
                                             Icons.Rounded.PlayArrow,
                                             contentDescription = "Play video",
-                                            tint = AuroraCyan,
+                                            tint = IceWhite,
                                             modifier = Modifier.size(38.dp)
                                         )
                                     } else {
@@ -563,7 +622,7 @@ fun StudioScreen(
                                 Text(
                                     text = if (item.isVideo) "MP4 Video" else "HD Photo",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = if (item.isVideo) RoseGlow else AuroraCyan,
+                                    color = if (item.isVideo) RoseGlow else MaterialTheme.colorScheme.tertiary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)

@@ -74,18 +74,14 @@ import com.example.data.db.NetworkModePreference
 import com.example.ui.components.GlassCard
 import com.example.ui.components.VoiceWaveformCanvas
 import com.example.ui.theme.AmberOffline
-import com.example.ui.theme.AuroraCyan
 import com.example.ui.theme.CyberSapphire
 import com.example.ui.theme.ElectricViolet
 import com.example.ui.theme.EmeraldOnline
 import com.example.ui.theme.IceWhite
 import com.example.ui.theme.JetBrainsMonoFamily
-import com.example.ui.theme.MidnightViolet
 import com.example.ui.theme.ObsidianBlack
-import com.example.ui.theme.OutlineSubtle
 import com.example.ui.theme.OutlineViolet
 import com.example.ui.theme.RoseGlow
-import com.example.ui.theme.SurfaceIndigo
 
 private val chatSuggestions = listOf(
     "Sunset mountain photo banao",
@@ -153,14 +149,14 @@ fun ChatScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                         contentDescription = stringResource(R.string.cd_back),
-                        tint = IceWhite
+                        tint = MaterialTheme.colorScheme.onBackground
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Baby AI Chat",
                         style = MaterialTheme.typography.titleLarge,
-                        color = IceWhite,
+                        color = MaterialTheme.colorScheme.onBackground,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -173,7 +169,7 @@ fun ChatScreen(
                             else -> "Offline • Local Memory Active"
                         },
                         style = MaterialTheme.typography.labelMedium,
-                        color = if (isListening) AuroraCyan else MaterialTheme.colorScheme.onSurfaceVariant
+                        color = if (isListening) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 if (isSpeaking) {
@@ -182,10 +178,10 @@ fun ChatScreen(
                     }
                 }
                 IconButton(onClick = onOpenHistory, modifier = Modifier.testTag("chat_history_btn")) {
-                    Icon(Icons.Rounded.History, stringResource(R.string.nav_history), tint = IceWhite)
+                    Icon(Icons.Rounded.History, stringResource(R.string.nav_history), tint = MaterialTheme.colorScheme.onBackground)
                 }
                 IconButton(onClick = onNewChat, modifier = Modifier.testTag("chat_new_btn")) {
-                    Icon(Icons.Rounded.AddComment, stringResource(R.string.cd_new_chat), tint = AuroraCyan)
+                    Icon(Icons.Rounded.AddComment, stringResource(R.string.cd_new_chat), tint = MaterialTheme.colorScheme.tertiary)
                 }
             }
 
@@ -196,8 +192,8 @@ fun ChatScreen(
                         .fillMaxWidth()
                         .padding(vertical = 6.dp),
                     shape = RoundedCornerShape(14.dp),
-                    color = AmberOffline.copy(alpha = 0.12f),
-                    border = BorderStroke(1.dp, AmberOffline.copy(alpha = 0.4f))
+                    color = AmberOffline.copy(alpha = 0.14f),
+                    border = BorderStroke(1.dp, AmberOffline.copy(alpha = 0.45f))
                 ) {
                     Row(
                         modifier = Modifier.padding(12.dp),
@@ -208,7 +204,7 @@ fun ChatScreen(
                         Text(
                             text = stringResource(R.string.online_firebase_notice),
                             style = MaterialTheme.typography.bodySmall,
-                            color = IceWhite
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -228,7 +224,7 @@ fun ChatScreen(
                         Text(
                             text = "Start a private conversation",
                             style = MaterialTheme.typography.titleLarge,
-                            color = IceWhite
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
@@ -243,15 +239,15 @@ fun ChatScreen(
                             Surface(
                                 modifier = Modifier.height(48.dp),
                                 shape = RoundedCornerShape(14.dp),
-                                color = SurfaceIndigo,
-                                border = BorderStroke(1.dp, OutlineViolet),
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                                 onClick = { onSendMessage(prompt) }
                             ) {
                                 Box(
                                     modifier = Modifier.padding(horizontal = 14.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Text(prompt, style = MaterialTheme.typography.labelLarge, color = IceWhite)
+                                    Text(prompt, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
                                 }
                             }
                         }
@@ -285,8 +281,8 @@ fun ChatScreen(
                         item {
                             Surface(
                                 shape = RoundedCornerShape(18.dp),
-                                color = MidnightViolet,
-                                border = BorderStroke(1.dp, OutlineSubtle)
+                                color = MaterialTheme.colorScheme.surfaceContainer,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
@@ -296,7 +292,7 @@ fun ChatScreen(
                                     Text(
                                         text = "Baby AI is thinking locally…",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = AuroraCyan
+                                        color = MaterialTheme.colorScheme.tertiary
                                     )
                                 }
                             }
@@ -312,14 +308,14 @@ fun ChatScreen(
                         .fillMaxWidth()
                         .padding(vertical = 6.dp),
                     shape = RoundedCornerShape(16.dp),
-                    color = SurfaceIndigo,
-                    border = BorderStroke(1.dp, AuroraCyan.copy(alpha = 0.55f))
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.55f))
                 ) {
                     Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
                         Text(
                             text = if (partialTranscript.isNotBlank()) "“$partialTranscript”" else "Listening… speak now",
                             style = MaterialTheme.typography.bodySmall,
-                            color = AuroraCyan,
+                            color = MaterialTheme.colorScheme.tertiary,
                             maxLines = 2
                         )
                         VoiceWaveformCanvas(
@@ -346,8 +342,8 @@ fun ChatScreen(
                         .size(52.dp)
                         .testTag("chat_mic_btn"),
                     shape = CircleShape,
-                    color = if (isListening) AuroraCyan else SurfaceIndigo,
-                    border = BorderStroke(1.dp, if (isListening) AuroraCyan else OutlineViolet),
+                    color = if (isListening) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.surfaceContainerHigh,
+                    border = BorderStroke(1.dp, if (isListening) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.outline),
                     onClick = onMicToggle
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -356,7 +352,7 @@ fun ChatScreen(
                             contentDescription = stringResource(
                                 if (isListening) R.string.cd_mic_stop else R.string.cd_mic_start
                             ),
-                            tint = if (isListening) ObsidianBlack else AuroraCyan,
+                            tint = if (isListening) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.tertiary,
                             modifier = Modifier.size(22.dp)
                         )
                     }
@@ -387,12 +383,12 @@ fun ChatScreen(
                     }),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = ElectricViolet,
-                        unfocusedBorderColor = OutlineViolet,
-                        focusedContainerColor = MidnightViolet,
-                        unfocusedContainerColor = MidnightViolet,
-                        focusedTextColor = IceWhite,
-                        unfocusedTextColor = IceWhite,
-                        cursorColor = AuroraCyan
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        cursorColor = MaterialTheme.colorScheme.tertiary
                     )
                 )
 
@@ -460,7 +456,12 @@ private fun ChatBubble(
                     if (isUser) {
                         Brush.linearGradient(listOf(ElectricViolet, CyberSapphire))
                     } else {
-                        Brush.linearGradient(listOf(SurfaceIndigo, MidnightViolet))
+                        Brush.linearGradient(
+                            listOf(
+                                MaterialTheme.colorScheme.surfaceContainerHigh,
+                                MaterialTheme.colorScheme.surfaceContainer
+                            )
+                        )
                     }
                 )
                 .border(
@@ -469,7 +470,7 @@ private fun ChatBubble(
                         isUser -> IceWhite.copy(alpha = 0.16f)
                         message.isNotice -> AmberOffline.copy(alpha = 0.48f)
                         isCurrentlySpeaking -> RoseGlow.copy(alpha = 0.7f)
-                        else -> OutlineSubtle
+                        else -> MaterialTheme.colorScheme.outlineVariant
                     },
                     shape = bubbleShape
                 )
@@ -487,7 +488,7 @@ private fun ChatBubble(
                             Text(
                                 text = message.engineTag,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (message.isNotice) AmberOffline else AuroraCyan
+                                color = if (message.isNotice) AmberOffline else MaterialTheme.colorScheme.tertiary
                             )
                             if (message.actionLabel != null) {
                                 Surface(
@@ -516,7 +517,7 @@ private fun ChatBubble(
                         }
                     }
 
-                    FormattedMessageContent(message.content)
+                    FormattedMessageContent(message.content, isUser = isUser)
                 }
             }
         }
@@ -550,8 +551,9 @@ private fun ChatBubble(
 }
 
 @Composable
-private fun FormattedMessageContent(content: String) {
+private fun FormattedMessageContent(content: String, isUser: Boolean) {
     val segments = remember(content) { content.split("```") }
+    val bodyColor = if (isUser) IceWhite else MaterialTheme.colorScheme.onSurface
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         segments.forEachIndexed { index, seg ->
             val trimmed = seg.trim()
@@ -564,7 +566,7 @@ private fun FormattedMessageContent(content: String) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .background(ObsidianBlack.copy(alpha = 0.85f))
+                        .background(ObsidianBlack.copy(alpha = 0.90f))
                         .border(1.dp, OutlineViolet.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
                         .padding(10.dp)
                 ) {
@@ -572,7 +574,7 @@ private fun FormattedMessageContent(content: String) {
                         Text(
                             text = langHint.uppercase(),
                             style = MaterialTheme.typography.labelSmall,
-                            color = AuroraCyan
+                            color = IceWhite.copy(alpha = 0.8f)
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                     }
@@ -588,7 +590,7 @@ private fun FormattedMessageContent(content: String) {
                 Text(
                     text = trimmed.replace("**", ""),
                     style = MaterialTheme.typography.bodyLarge,
-                    color = IceWhite
+                    color = bodyColor
                 )
             }
         }

@@ -77,18 +77,14 @@ import com.example.ui.components.GlassCard
 import com.example.ui.components.MetricBarRow
 import com.example.ui.components.SectionHeader
 import com.example.ui.theme.AmberOffline
-import com.example.ui.theme.AuroraCyan
 import com.example.ui.theme.CoralError
 import com.example.ui.theme.CyberSapphire
 import com.example.ui.theme.ElectricViolet
 import com.example.ui.theme.EmeraldOnline
 import com.example.ui.theme.IceWhite
-import com.example.ui.theme.MidnightViolet
-import com.example.ui.theme.OutlineSubtle
-import com.example.ui.theme.OutlineViolet
 import com.example.ui.theme.RoseGlow
-import com.example.ui.theme.SurfaceIndigo
 import java.util.Calendar
+import java.util.Locale
 
 private data class SettingsShortcut(
     val label: String,
@@ -168,16 +164,16 @@ fun ToolsScreen(
                     Text(
                         text = "Phone Tools",
                         style = MaterialTheme.typography.headlineLarge,
-                        color = IceWhite
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                     Text(
                         text = "Local Android actions & device telemetry",
                         style = MaterialTheme.typography.labelMedium,
-                        color = AuroraCyan
+                        color = MaterialTheme.colorScheme.tertiary
                     )
                 }
                 IconButton(onClick = onRefreshDevice, modifier = Modifier.testTag("tools_refresh_btn")) {
-                    Icon(Icons.Rounded.Refresh, "Refresh device info", tint = AuroraCyan)
+                    Icon(Icons.Rounded.Refresh, "Refresh device info", tint = MaterialTheme.colorScheme.tertiary)
                 }
             }
 
@@ -190,8 +186,8 @@ fun ToolsScreen(
                     Surface(
                         modifier = Modifier.height(56.dp).testTag("tools_torch_btn"),
                         shape = RoundedCornerShape(16.dp),
-                        color = if (isTorchOn) AmberOffline.copy(alpha = 0.22f) else MidnightViolet,
-                        border = BorderStroke(1.dp, if (isTorchOn) AmberOffline else OutlineViolet),
+                        color = if (isTorchOn) AmberOffline.copy(alpha = 0.22f) else MaterialTheme.colorScheme.surfaceContainer,
+                        border = BorderStroke(1.dp, if (isTorchOn) AmberOffline else MaterialTheme.colorScheme.outline),
                         onClick = onToggleTorch
                     ) {
                         Row(
@@ -202,10 +198,10 @@ fun ToolsScreen(
                             Icon(
                                 if (isTorchOn) Icons.Rounded.FlashlightOn else Icons.Rounded.FlashlightOff,
                                 null,
-                                tint = if (isTorchOn) AmberOffline else AuroraCyan,
+                                tint = if (isTorchOn) AmberOffline else MaterialTheme.colorScheme.tertiary,
                                 modifier = Modifier.size(18.dp)
                             )
-                            Text(if (isTorchOn) "Torch ON" else "Torch OFF", style = MaterialTheme.typography.labelLarge, color = IceWhite)
+                            Text(if (isTorchOn) "Torch ON" else "Torch OFF", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
                         }
                     }
                 }
@@ -213,8 +209,8 @@ fun ToolsScreen(
                     Surface(
                         modifier = Modifier.height(56.dp).testTag("tools_camera_btn"),
                         shape = RoundedCornerShape(16.dp),
-                        color = MidnightViolet,
-                        border = BorderStroke(1.dp, OutlineViolet),
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                         onClick = onOpenCamera
                     ) {
                         Row(
@@ -222,8 +218,8 @@ fun ToolsScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Icon(Icons.Rounded.CameraAlt, null, tint = AuroraCyan, modifier = Modifier.size(18.dp))
-                            Text("Camera", style = MaterialTheme.typography.labelLarge, color = IceWhite)
+                            Icon(Icons.Rounded.CameraAlt, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))
+                            Text("Camera", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
                         }
                     }
                 }
@@ -231,8 +227,8 @@ fun ToolsScreen(
                     Surface(
                         modifier = Modifier.height(56.dp).testTag("tools_dialer_btn"),
                         shape = RoundedCornerShape(16.dp),
-                        color = MidnightViolet,
-                        border = BorderStroke(1.dp, OutlineViolet),
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                         onClick = onOpenDialer
                     ) {
                         Row(
@@ -241,7 +237,7 @@ fun ToolsScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Icon(Icons.Rounded.Call, null, tint = EmeraldOnline, modifier = Modifier.size(18.dp))
-                            Text("Dialer", style = MaterialTheme.typography.labelLarge, color = IceWhite)
+                            Text("Dialer", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
                         }
                     }
                 }
@@ -249,8 +245,8 @@ fun ToolsScreen(
                     Surface(
                         modifier = Modifier.height(56.dp).testTag("tools_sms_btn"),
                         shape = RoundedCornerShape(16.dp),
-                        color = MidnightViolet,
-                        border = BorderStroke(1.dp, OutlineViolet),
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                         onClick = onOpenSms
                     ) {
                         Row(
@@ -259,7 +255,7 @@ fun ToolsScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Icon(Icons.Rounded.Message, null, tint = ElectricViolet, modifier = Modifier.size(18.dp))
-                            Text("SMS", style = MaterialTheme.typography.labelLarge, color = IceWhite)
+                            Text("SMS", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
                         }
                     }
                 }
@@ -267,8 +263,8 @@ fun ToolsScreen(
                     Surface(
                         modifier = Modifier.height(56.dp).testTag("tools_timer_5m_btn"),
                         shape = RoundedCornerShape(16.dp),
-                        color = MidnightViolet,
-                        border = BorderStroke(1.dp, OutlineViolet),
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                         onClick = { onStartQuickTimer(300) }
                     ) {
                         Row(
@@ -277,7 +273,7 @@ fun ToolsScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Icon(Icons.Rounded.Timer, null, tint = RoseGlow, modifier = Modifier.size(18.dp))
-                            Text("5m Timer", style = MaterialTheme.typography.labelLarge, color = IceWhite)
+                            Text("5m Timer", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
                         }
                     }
                 }
@@ -289,8 +285,8 @@ fun ToolsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(Icons.Rounded.PhoneAndroid, null, tint = AuroraCyan)
-                    Text("${diagnostics.manufacturer} ${diagnostics.model}", style = MaterialTheme.typography.titleMedium, color = IceWhite)
+                    Icon(Icons.Rounded.PhoneAndroid, null, tint = MaterialTheme.colorScheme.tertiary)
+                    Text("${diagnostics.manufacturer} ${diagnostics.model}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 }
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
@@ -306,7 +302,7 @@ fun ToolsScreen(
                     label = "RAM Available",
                     valueText = "${diagnostics.availableRamMb} / ${diagnostics.totalRamMb} MB",
                     progress = ramUsedFrac,
-                    accent = AuroraCyan
+                    accent = MaterialTheme.colorScheme.tertiary
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 val storageUsedFrac = if (diagnostics.totalStorageMb > 0) {
@@ -347,13 +343,13 @@ fun ToolsScreen(
                         onClick = { alarmHour = (alarmHour + 1) % 24 },
                         modifier = Modifier.weight(1f).height(48.dp).testTag("alarm_hour_btn")
                     ) {
-                        Text(String.format("Hour: %02d", alarmHour), color = IceWhite)
+                        Text(String.format(Locale.US, "Hour: %02d", alarmHour), color = MaterialTheme.colorScheme.onSurface)
                     }
                     OutlinedButton(
                         onClick = { alarmMinute = (alarmMinute + 15) % 60 },
                         modifier = Modifier.weight(1f).height(48.dp).testTag("alarm_minute_btn")
                     ) {
-                        Text(String.format("Min: %02d", alarmMinute), color = IceWhite)
+                        Text(String.format(Locale.US, "Min: %02d", alarmMinute), color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
                 Spacer(modifier = Modifier.height(8.dp))
@@ -366,9 +362,9 @@ fun ToolsScreen(
                     shape = RoundedCornerShape(14.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = ElectricViolet,
-                        unfocusedBorderColor = OutlineViolet,
-                        focusedTextColor = IceWhite,
-                        unfocusedTextColor = IceWhite
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     )
                 )
                 Spacer(modifier = Modifier.height(10.dp))
@@ -377,9 +373,9 @@ fun ToolsScreen(
                     modifier = Modifier.fillMaxWidth().height(48.dp).testTag("tools_set_alarm_btn"),
                     colors = ButtonDefaults.buttonColors(containerColor = ElectricViolet)
                 ) {
-                    Icon(Icons.Rounded.Alarm, null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Alarm, null, tint = IceWhite, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(String.format("Prepare %02d:%02d Alarm", alarmHour, alarmMinute), color = IceWhite)
+                    Text(String.format(Locale.US, "Prepare %02d:%02d Alarm", alarmHour, alarmMinute), color = IceWhite)
                 }
             }
 
@@ -396,10 +392,10 @@ fun ToolsScreen(
                     maxLines = 5,
                     shape = RoundedCornerShape(14.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = AuroraCyan,
-                        unfocusedBorderColor = OutlineViolet,
-                        focusedTextColor = IceWhite,
-                        unfocusedTextColor = IceWhite
+                        focusedBorderColor = MaterialTheme.colorScheme.tertiary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     )
                 )
                 Spacer(modifier = Modifier.height(10.dp))
@@ -409,7 +405,7 @@ fun ToolsScreen(
                         modifier = Modifier.weight(1f).height(48.dp).testTag("read_aloud_btn"),
                         colors = ButtonDefaults.buttonColors(containerColor = CyberSapphire)
                     ) {
-                        Icon(Icons.Rounded.VolumeUp, null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.VolumeUp, null, tint = IceWhite, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("Read Aloud", color = IceWhite)
                     }
@@ -439,9 +435,9 @@ fun ToolsScreen(
                     shape = RoundedCornerShape(14.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = ElectricViolet,
-                        unfocusedBorderColor = OutlineViolet,
-                        focusedTextColor = IceWhite,
-                        unfocusedTextColor = IceWhite
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     )
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -454,15 +450,19 @@ fun ToolsScreen(
                         Surface(
                             modifier = Modifier.height(48.dp),
                             shape = RoundedCornerShape(12.dp),
-                            color = if (selected) ElectricViolet else SurfaceIndigo,
-                            border = BorderStroke(1.dp, if (selected) ElectricViolet else OutlineSubtle),
+                            color = if (selected) ElectricViolet else MaterialTheme.colorScheme.surfaceContainerHigh,
+                            border = BorderStroke(1.dp, if (selected) ElectricViolet else MaterialTheme.colorScheme.outlineVariant),
                             onClick = { reminderMinutes = mins }
                         ) {
                             Box(
                                 modifier = Modifier.padding(horizontal = 12.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text(label, style = MaterialTheme.typography.labelLarge, color = IceWhite)
+                                Text(
+                                    label,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = if (selected) IceWhite else MaterialTheme.colorScheme.onSurface
+                                )
                             }
                         }
                     }
@@ -471,9 +471,9 @@ fun ToolsScreen(
                     Checkbox(
                         checked = exportToCalendar,
                         onCheckedChange = { exportToCalendar = it },
-                        colors = CheckboxDefaults.colors(checkedColor = AuroraCyan)
+                        colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.tertiary)
                     )
-                    Text("Also open Android Calendar app", style = MaterialTheme.typography.bodySmall, color = IceWhite)
+                    Text("Also open Android Calendar app", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                 }
                 Button(
                     onClick = {
@@ -486,7 +486,7 @@ fun ToolsScreen(
                     modifier = Modifier.fillMaxWidth().height(48.dp).testTag("add_reminder_btn"),
                     colors = ButtonDefaults.buttonColors(containerColor = ElectricViolet)
                 ) {
-                    Icon(Icons.Rounded.NotificationsActive, null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.NotificationsActive, null, tint = IceWhite, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text("Save Reminder", color = IceWhite)
                 }
@@ -498,8 +498,8 @@ fun ToolsScreen(
                             val timeStr = DateFormat.format("dd MMM, hh:mm a", rem.dueAtMillis).toString()
                             Surface(
                                 shape = RoundedCornerShape(14.dp),
-                                color = SurfaceIndigo.copy(alpha = 0.7f),
-                                border = BorderStroke(1.dp, OutlineSubtle)
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                             ) {
                                 Row(
                                     modifier = Modifier
@@ -518,11 +518,11 @@ fun ToolsScreen(
                                         Text(
                                             text = rem.title,
                                             style = MaterialTheme.typography.bodyMedium,
-                                            color = if (rem.isCompleted) MaterialTheme.colorScheme.onSurfaceVariant else IceWhite,
+                                            color = if (rem.isCompleted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
-                                        Text(timeStr, style = MaterialTheme.typography.labelSmall, color = AuroraCyan)
+                                        Text(timeStr, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
                                     }
                                     IconButton(onClick = { onDeleteReminder(rem.id) }) {
                                         Icon(Icons.Rounded.DeleteOutline, "Delete reminder", tint = CoralError)
@@ -544,8 +544,8 @@ fun ToolsScreen(
                     Surface(
                         modifier = Modifier.height(56.dp),
                         shape = RoundedCornerShape(16.dp),
-                        color = MidnightViolet,
-                        border = BorderStroke(1.dp, OutlineViolet),
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                         onClick = { onOpenSettings(item.action, item.label) }
                     ) {
                         Row(
@@ -553,8 +553,8 @@ fun ToolsScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Icon(item.icon, null, tint = AuroraCyan, modifier = Modifier.size(18.dp))
-                            Text(item.label, style = MaterialTheme.typography.labelLarge, color = IceWhite)
+                            Icon(item.icon, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))
+                            Text(item.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
                         }
                     }
                 }
@@ -575,14 +575,14 @@ fun ToolsScreen(
                     onValueChange = { appFilter = it },
                     modifier = Modifier.fillMaxWidth().testTag("apps_search_field"),
                     placeholder = { Text("Search apps to launch…") },
-                    leadingIcon = { Icon(Icons.Rounded.Search, null, tint = AuroraCyan) },
+                    leadingIcon = { Icon(Icons.Rounded.Search, null, tint = MaterialTheme.colorScheme.tertiary) },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = ElectricViolet,
-                        unfocusedBorderColor = OutlineViolet,
-                        focusedTextColor = IceWhite,
-                        unfocusedTextColor = IceWhite
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     )
                 )
                 Spacer(modifier = Modifier.height(10.dp))
@@ -597,8 +597,8 @@ fun ToolsScreen(
                         filteredApps.take(15).forEach { app ->
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = SurfaceIndigo.copy(alpha = 0.72f),
-                                border = BorderStroke(1.dp, OutlineSubtle),
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                                 onClick = { onLaunchApp(app.packageName, app.label) }
                             ) {
                                 Row(
@@ -611,14 +611,14 @@ fun ToolsScreen(
                                     Text(
                                         text = app.label,
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = IceWhite,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
                                         text = "Open",
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = AuroraCyan
+                                        color = MaterialTheme.colorScheme.tertiary
                                     )
                                 }
                             }

@@ -425,6 +425,15 @@ class LocalOfflineBrain(
             return@withContext AiReplyResult(reply, languageCode, engineTag)
         }
 
+        if (isCreatorQuestion(lower, trimmed)) {
+            return@withContext AiReplyResult(
+                text = "Mujhe Rehman ne banaya hai.",
+                languageCode = "roman_ur",
+                engineTag = engineTag,
+                actionLabel = "Creator"
+            )
+        }
+
         if (lower.contains("who are you") || lower.contains("what is your name") ||
             lower.contains("tum kaun ho") || lower.contains("aap kaun") || trimmed.contains("آپ کون")
         ) {
@@ -502,6 +511,31 @@ class LocalOfflineBrain(
             languageCode = languageCode,
             engineTag = engineTag
         )
+    }
+
+    private fun isCreatorQuestion(lower: String, raw: String): Boolean {
+        return lower.contains("who created you") ||
+            lower.contains("who made you") ||
+            lower.contains("who built you") ||
+            lower.contains("who developed you") ||
+            lower.contains("who is your creator") ||
+            lower.contains("who is your developer") ||
+            lower.contains("who is your owner") ||
+            lower.contains("your creator") ||
+            lower.contains("kisne banaya") ||
+            lower.contains("kis ne banaya") ||
+            lower.contains("kisne bnaya") ||
+            lower.contains("kis ne bnaya") ||
+            lower.contains("tumhara creator") ||
+            lower.contains("tumhara malik") ||
+            lower.contains("tumhein kisne") ||
+            lower.contains("tumko kisne") ||
+            lower.contains("aapko kisne") ||
+            lower.contains("kisne tayar kiya") ||
+            raw.contains("کس نے بنایا") ||
+            raw.contains("تمہیں کس نے") ||
+            raw.contains("آپ کو کس نے") ||
+            raw.contains("بنانے والا")
     }
 
     private fun isGreeting(lower: String, raw: String): Boolean {

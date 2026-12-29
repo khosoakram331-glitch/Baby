@@ -73,14 +73,10 @@ import com.example.ui.components.BabyAiAvatarOrb
 import com.example.ui.components.GlassCard
 import com.example.ui.components.NetworkStatusPill
 import com.example.ui.components.VoiceWaveformCanvas
-import com.example.ui.theme.AuroraCyan
 import com.example.ui.theme.CyberSapphire
 import com.example.ui.theme.ElectricViolet
 import com.example.ui.theme.IceWhite
-import com.example.ui.theme.OutlineSubtle
-import com.example.ui.theme.OutlineViolet
 import com.example.ui.theme.RoseGlow
-import com.example.ui.theme.SurfaceIndigo
 
 private data class QuickPromptItem(
     val label: String,
@@ -163,13 +159,13 @@ fun HomeScreen(
                     Text(
                         text = stringResource(R.string.app_name),
                         style = MaterialTheme.typography.headlineLarge,
-                        color = IceWhite
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                     Text(
                         text = if (hasImportedGguf) "Local GGUF • ${prefs.activeGgufName.take(18)}"
                         else stringResource(R.string.tagline_offline),
                         style = MaterialTheme.typography.labelMedium,
-                        color = AuroraCyan
+                        color = MaterialTheme.colorScheme.tertiary
                     )
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -177,7 +173,7 @@ fun HomeScreen(
                         Icon(
                             imageVector = Icons.Rounded.History,
                             contentDescription = stringResource(R.string.nav_history),
-                            tint = IceWhite
+                            tint = MaterialTheme.colorScheme.onBackground
                         )
                     }
                     NetworkStatusPill(
@@ -214,7 +210,12 @@ fun HomeScreen(
                                         if (selected) {
                                             Brush.horizontalGradient(listOf(ElectricViolet, CyberSapphire))
                                         } else {
-                                            Brush.horizontalGradient(listOf(SurfaceIndigo, SurfaceIndigo))
+                                            Brush.horizontalGradient(
+                                                listOf(
+                                                    MaterialTheme.colorScheme.surfaceContainerHigh,
+                                                    MaterialTheme.colorScheme.surfaceContainerHigh
+                                                )
+                                            )
                                         }
                                     )
                                     .padding(horizontal = 14.dp, vertical = 8.dp)
@@ -247,7 +248,7 @@ fun HomeScreen(
             Text(
                 text = greeting,
                 style = MaterialTheme.typography.headlineMedium,
-                color = IceWhite,
+                color = MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(4.dp))
@@ -255,7 +256,7 @@ fun HomeScreen(
                 text = if (isListening && partialTranscript.isNotBlank()) "“$partialTranscript”" else statusText,
                 style = MaterialTheme.typography.bodyMedium,
                 color = when {
-                    isListening -> AuroraCyan
+                    isListening -> MaterialTheme.colorScheme.tertiary
                     isSpeaking -> RoseGlow
                     isThinking -> CyberSapphire
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
@@ -287,15 +288,15 @@ fun HomeScreen(
                         .size(54.dp)
                         .testTag("home_open_model_btn"),
                     shape = CircleShape,
-                    color = SurfaceIndigo,
-                    border = BorderStroke(1.dp, OutlineViolet),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     onClick = onOpenSettings
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Rounded.Memory,
                             contentDescription = "Offline AI Model settings",
-                            tint = AuroraCyan,
+                            tint = MaterialTheme.colorScheme.tertiary,
                             modifier = Modifier.size(22.dp)
                         )
                     }
@@ -312,8 +313,8 @@ fun HomeScreen(
                         .size(54.dp)
                         .testTag("home_open_chat_btn"),
                     shape = CircleShape,
-                    color = SurfaceIndigo,
-                    border = BorderStroke(1.dp, OutlineViolet),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     onClick = if (isSpeaking) onStopSpeaking else onOpenChat
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -322,7 +323,7 @@ fun HomeScreen(
                             contentDescription = stringResource(
                                 if (isSpeaking) R.string.cd_stop_speaking else R.string.nav_chat
                             ),
-                            tint = if (isSpeaking) RoseGlow else IceWhite,
+                            tint = if (isSpeaking) RoseGlow else MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(22.dp)
                         )
                     }
@@ -350,8 +351,8 @@ fun HomeScreen(
                             .height(48.dp)
                             .testTag("quick_prompt_${item.label.lowercase().replace(" ", "_")}"),
                         shape = RoundedCornerShape(14.dp),
-                        color = SurfaceIndigo.copy(alpha = 0.85f),
-                        border = BorderStroke(1.dp, OutlineSubtle),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         onClick = { onQuickPrompt(item.prompt) }
                     ) {
                         Row(
@@ -362,13 +363,13 @@ fun HomeScreen(
                             Icon(
                                 imageVector = item.icon,
                                 contentDescription = null,
-                                tint = AuroraCyan,
+                                tint = MaterialTheme.colorScheme.tertiary,
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
                                 text = item.label,
                                 style = MaterialTheme.typography.labelLarge,
-                                color = IceWhite
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
@@ -393,7 +394,7 @@ fun HomeScreen(
                             Text(
                                 text = reply.engineTag,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = AuroraCyan
+                                color = MaterialTheme.colorScheme.tertiary
                             )
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 IconButton(
@@ -405,7 +406,7 @@ fun HomeScreen(
                                         contentDescription = stringResource(
                                             if (isSpeaking) R.string.cd_stop_speaking else R.string.cd_speak_message
                                         ),
-                                        tint = IceWhite,
+                                        tint = MaterialTheme.colorScheme.onSurface,
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
@@ -420,7 +421,7 @@ fun HomeScreen(
                         Text(
                             text = reply.content.replace("```", "").trim(),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = IceWhite,
+                            color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 4,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -444,7 +445,7 @@ fun HomeScreen(
                             Text(
                                 text = "Ask Baby AI anything",
                                 style = MaterialTheme.typography.titleMedium,
-                                color = IceWhite
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
@@ -457,7 +458,7 @@ fun HomeScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                             contentDescription = "Open chat",
-                            tint = AuroraCyan
+                            tint = MaterialTheme.colorScheme.tertiary
                         )
                     }
                 }

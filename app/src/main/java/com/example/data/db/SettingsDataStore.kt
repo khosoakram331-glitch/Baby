@@ -38,9 +38,21 @@ enum class NetworkModePreference(val code: String, val label: String) {
     }
 }
 
+enum class AppThemeMode(val code: String, val label: String) {
+    DARK("dark", "Dark"),
+    LIGHT("light", "Light"),
+    SYSTEM("system", "System");
+
+    companion object {
+        fun fromCode(code: String): AppThemeMode =
+            entries.firstOrNull { it.code == code } ?: DARK
+    }
+}
+
 data class BabyAiPreferences(
     val language: AssistantLanguage = AssistantLanguage.AUTO,
     val networkMode: NetworkModePreference = NetworkModePreference.OFFLINE_ONLY,
+    val themeMode: AppThemeMode = AppThemeMode.DARK,
     val autoSpeakReplies: Boolean = true,
     val speechRate: Float = 0.96f,
     val speechPitch: Float = 1.08f,
@@ -48,7 +60,7 @@ data class BabyAiPreferences(
     val selectedVoiceName: String = "",
     val lowEndOptimization: Boolean = false,
     val preferOfflineStt: Boolean = true,
-    val userName: String = "",
+    val userName: String = "Rehman",
     val activeGgufPath: String = "",
     val activeGgufName: String = ""
 )
@@ -57,6 +69,7 @@ class SettingsDataStore(private val context: Context) {
     private object Keys {
         val LANGUAGE = stringPreferencesKey("language_code")
         val NETWORK_MODE = stringPreferencesKey("network_mode")
+        val THEME_MODE = stringPreferencesKey("app_theme_mode")
         val AUTO_SPEAK = booleanPreferencesKey("auto_speak_replies")
         val SPEECH_RATE = floatPreferencesKey("speech_rate")
         val SPEECH_PITCH = floatPreferencesKey("speech_pitch")
@@ -73,6 +86,7 @@ class SettingsDataStore(private val context: Context) {
         BabyAiPreferences(
             language = AssistantLanguage.fromCode(prefs[Keys.LANGUAGE] ?: "auto"),
             networkMode = NetworkModePreference.fromCode(prefs[Keys.NETWORK_MODE] ?: "offline"),
+            themeMode = AppThemeMode.fromCode(prefs[Keys.THEME_MODE] ?: "dark"),
             autoSpeakReplies = prefs[Keys.AUTO_SPEAK] ?: true,
             speechRate = prefs[Keys.SPEECH_RATE] ?: 0.96f,
             speechPitch = prefs[Keys.SPEECH_PITCH] ?: 1.08f,
@@ -80,7 +94,7 @@ class SettingsDataStore(private val context: Context) {
             selectedVoiceName = prefs[Keys.VOICE_NAME] ?: "",
             lowEndOptimization = prefs[Keys.LOW_END_OPT] ?: false,
             preferOfflineStt = prefs[Keys.PREFER_OFFLINE_STT] ?: true,
-            userName = prefs[Keys.USER_NAME] ?: "",
+            userName = prefs[Keys.USER_NAME]?.takeIf { it.isNotBlank() } ?: "Rehman",
             activeGgufPath = prefs[Keys.GGUF_PATH] ?: "",
             activeGgufName = prefs[Keys.GGUF_NAME] ?: ""
         )
@@ -92,6 +106,10 @@ class SettingsDataStore(private val context: Context) {
 
     suspend fun setNetworkMode(mode: NetworkModePreference) {
         context.babyAiDataStore.edit { it[Keys.NETWORK_MODE] = mode.code }
+    }
+
+    suspend fun setThemeMode(mode: AppThemeMode) {
+        context.babyAiDataStore.edit { it[Keys.THEME_MODE] = mode.code }
     }
 
     suspend fun setAutoSpeak(enabled: Boolean) {

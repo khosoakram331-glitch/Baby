@@ -71,11 +71,9 @@ import com.example.ui.theme.CyberSapphire
 import com.example.ui.theme.ElectricViolet
 import com.example.ui.theme.EmeraldOnline
 import com.example.ui.theme.IceWhite
-import com.example.ui.theme.MidnightViolet
+import com.example.ui.theme.LocalIsDarkTheme
 import com.example.ui.theme.ObsidianBlack
-import com.example.ui.theme.OutlineSubtle
 import com.example.ui.theme.RoseGlow
-import com.example.ui.theme.SurfaceIndigo
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -96,10 +94,14 @@ fun AuroraBackdrop(
         label = "drift"
     )
 
+    val isDark = LocalIsDarkTheme.current
+    val baseBg = MaterialTheme.colorScheme.background
+    val glowScale = if (isDark) 1f else 0.45f
+
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(ObsidianBlack)
+            .background(baseBg)
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val w = size.width
@@ -109,7 +111,7 @@ fun AuroraBackdrop(
             // Top-left electric violet nebula
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(ElectricViolet.copy(alpha = 0.24f), Color.Transparent),
+                    colors = listOf(ElectricViolet.copy(alpha = 0.24f * glowScale), Color.Transparent),
                     center = Offset(w * (0.18f + 0.10f * phase), h * (0.14f + 0.05f * phase)),
                     radius = w * 0.85f
                 ),
@@ -120,7 +122,7 @@ fun AuroraBackdrop(
             // Right-middle sapphire blue glow
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(CyberSapphire.copy(alpha = 0.20f), Color.Transparent),
+                    colors = listOf(CyberSapphire.copy(alpha = 0.20f * glowScale), Color.Transparent),
                     center = Offset(w * (0.86f - 0.08f * phase), h * 0.38f),
                     radius = w * 0.78f
                 ),
@@ -131,7 +133,7 @@ fun AuroraBackdrop(
             // Bottom subtle cyan bloom
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(AuroraCyan.copy(alpha = 0.10f), Color.Transparent),
+                    colors = listOf(AuroraCyan.copy(alpha = 0.10f * glowScale), Color.Transparent),
                     center = Offset(w * 0.5f, h * 0.88f),
                     radius = w * 0.75f
                 ),
@@ -146,8 +148,10 @@ fun AuroraBackdrop(
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
-    borderColor: Color = OutlineSubtle,
-    backgroundColor: Color = MidnightViolet.copy(alpha = 0.78f),
+    borderColor: Color = MaterialTheme.colorScheme.outlineVariant,
+    backgroundColor: Color = MaterialTheme.colorScheme.surfaceContainer.copy(
+        alpha = if (LocalIsDarkTheme.current) 0.78f else 0.94f
+    ),
     cornerRadius: Dp = 20.dp,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
@@ -161,7 +165,7 @@ fun GlassCard(
         shape = shape,
         color = backgroundColor,
         border = BorderStroke(1.dp, borderColor),
-        tonalElevation = 2.dp
+        tonalElevation = if (LocalIsDarkTheme.current) 2.dp else 1.dp
     ) {
         Column(modifier = Modifier.padding(16.dp), content = content)
     }
@@ -201,8 +205,8 @@ fun NetworkStatusPill(
             Row(
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(SurfaceIndigo.copy(alpha = 0.88f))
-                    .border(1.dp, dotColor.copy(alpha = 0.45f), CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f))
+                    .border(1.dp, dotColor.copy(alpha = 0.55f), CircleShape)
                     .padding(horizontal = 12.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -216,7 +220,7 @@ fun NetworkStatusPill(
                 Text(
                     text = label,
                     style = MaterialTheme.typography.labelMedium,
-                    color = IceWhite,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1
                 )
             }
@@ -532,7 +536,7 @@ fun SectionHeader(
         Text(
             text = title,
             style = MaterialTheme.typography.titleLarge,
-            color = IceWhite
+            color = MaterialTheme.colorScheme.onSurface
         )
         if (!subtitle.isNullOrBlank()) {
             Spacer(modifier = Modifier.height(2.dp))
@@ -559,7 +563,7 @@ fun MetricBarRow(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(valueText, style = MaterialTheme.typography.labelMedium, color = IceWhite)
+            Text(valueText, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
         }
         Spacer(modifier = Modifier.height(6.dp))
         Box(
@@ -567,7 +571,7 @@ fun MetricBarRow(
                 .fillMaxWidth()
                 .height(7.dp)
                 .clip(CircleShape)
-                .background(OutlineSubtle)
+                .background(MaterialTheme.colorScheme.outlineVariant)
         ) {
             Box(
                 modifier = Modifier
