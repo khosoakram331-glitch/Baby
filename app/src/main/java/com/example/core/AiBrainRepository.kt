@@ -45,7 +45,8 @@ class DefaultAiBrainRepository(
                 history = history,
                 rememberedUserName = rememberedUserName,
                 activeGgufName = activeGgufName,
-                activeGgufPath = activeGgufPath
+                activeGgufPath = activeGgufPath,
+                isInternetConnected = isInternetConnected
             )
             val notice = when (languageCode) {
                 "ur" -> "نوٹ: آن لائن Gemini AI کے لیے Firebase AI Logic سیٹ اپ ضروری ہے (جو مسترد کر دیا گیا تھا)۔ اس لیے میں نے لوکل آف لائن انجن سے جواب دیا ہے:\n\n"
@@ -66,7 +67,8 @@ class DefaultAiBrainRepository(
             history = history,
             rememberedUserName = rememberedUserName,
             activeGgufName = activeGgufName,
-            activeGgufPath = activeGgufPath
+            activeGgufPath = activeGgufPath,
+            isInternetConnected = isInternetConnected
         )
     }
 }

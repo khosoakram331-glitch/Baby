@@ -34,6 +34,7 @@ import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.AddComment
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Stop
@@ -87,6 +88,8 @@ import com.example.ui.theme.RoseGlow
 import com.example.ui.theme.SurfaceIndigo
 
 private val chatSuggestions = listOf(
+    "Sunset mountain photo banao",
+    "Neon city video banao",
     "Kya haal hai dost? 😊",
     "Ek mazedaar joke sunao",
     "Flashlight on karo",
@@ -94,7 +97,6 @@ private val chatSuggestions = listOf(
     "Sade 7 baje alarm lagao",
     "Mera naam Ali hai",
     "10 km to miles",
-    "Camera kholo",
     "وقت کیا ہوا ہے؟"
 )
 
@@ -111,6 +113,7 @@ fun ChatScreen(
     isConnected: Boolean,
     onBack: () -> Unit,
     onNewChat: () -> Unit,
+    onOpenHistory: () -> Unit,
     onSendMessage: (String) -> Unit,
     onMicToggle: () -> Unit,
     onSpeakMessage: (ChatMessageEntity) -> Unit,
@@ -177,6 +180,9 @@ fun ChatScreen(
                     IconButton(onClick = onStopSpeaking, modifier = Modifier.testTag("chat_stop_speaking_btn")) {
                         Icon(Icons.Rounded.Stop, stringResource(R.string.cd_stop_speaking), tint = RoseGlow)
                     }
+                }
+                IconButton(onClick = onOpenHistory, modifier = Modifier.testTag("chat_history_btn")) {
+                    Icon(Icons.Rounded.History, stringResource(R.string.nav_history), tint = IceWhite)
                 }
                 IconButton(onClick = onNewChat, modifier = Modifier.testTag("chat_new_btn")) {
                     Icon(Icons.Rounded.AddComment, stringResource(R.string.cd_new_chat), tint = AuroraCyan)

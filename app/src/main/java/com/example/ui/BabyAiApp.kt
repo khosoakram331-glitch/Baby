@@ -20,12 +20,12 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.automirrored.rounded.Chat
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Build
-import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Build
-import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.AlertDialog
@@ -65,6 +65,7 @@ import com.example.ui.screens.ChatScreen
 import com.example.ui.screens.HistoryScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.SettingsScreen
+import com.example.ui.screens.StudioScreen
 import com.example.ui.screens.ToolsScreen
 import com.example.ui.theme.AuroraCyan
 import com.example.ui.theme.DeepSpace
@@ -86,7 +87,7 @@ private data class NavDestination(
 private val navItems = listOf(
     NavDestination(AppScreen.HOME, R.string.nav_home, Icons.Rounded.Home, Icons.Outlined.Home, "nav_home"),
     NavDestination(AppScreen.CHAT, R.string.nav_chat, Icons.AutoMirrored.Rounded.Chat, Icons.AutoMirrored.Outlined.Chat, "nav_chat"),
-    NavDestination(AppScreen.HISTORY, R.string.nav_history, Icons.Rounded.History, Icons.Outlined.History, "nav_history"),
+    NavDestination(AppScreen.STUDIO, R.string.nav_studio, Icons.Rounded.AutoAwesome, Icons.Outlined.AutoAwesome, "nav_studio"),
     NavDestination(AppScreen.TOOLS, R.string.nav_tools, Icons.Rounded.Build, Icons.Outlined.Build, "nav_tools"),
     NavDestination(AppScreen.SETTINGS, R.string.nav_settings, Icons.Rounded.Settings, Icons.Outlined.Settings, "nav_settings"),
 )
@@ -115,6 +116,11 @@ fun BabyAiApp(viewModel: BabyAiViewModel) {
     val isListening by viewModel.isListening.collectAsStateWithLifecycle()
     val isSpeaking by viewModel.isSpeaking.collectAsStateWithLifecycle()
     val isTorchOn by viewModel.isTorchOn.collectAsStateWithLifecycle()
+    val studioPromptInitial by viewModel.studioPromptInitial.collectAsStateWithLifecycle()
+    val studioCreations by viewModel.studioCreations.collectAsStateWithLifecycle()
+    val selectedStudioPreview by viewModel.selectedStudioPreview.collectAsStateWithLifecycle()
+    val isGeneratingMedia by viewModel.isGeneratingMedia.collectAsStateWithLifecycle()
+    val mediaProgress by viewModel.mediaProgress.collectAsStateWithLifecycle()
     val speakingMessageId by viewModel.speakingMessageId.collectAsStateWithLifecycle()
     val partialTranscript by viewModel.partialTranscript.collectAsStateWithLifecycle()
     val voiceRmsDb by viewModel.voiceRmsDb.collectAsStateWithLifecycle()
@@ -278,6 +284,7 @@ fun BabyAiApp(viewModel: BabyAiViewModel) {
                                     onLanguageSelected = viewModel::setLanguage,
                                     onQuickPrompt = { prompt -> viewModel.sendMessage(prompt, navigateToChat = true) },
                                     onOpenChat = { viewModel.navigateTo(AppScreen.CHAT) },
+                                    onOpenHistory = { viewModel.navigateTo(AppScreen.HISTORY) },
                                     onOpenSettings = { viewModel.navigateTo(AppScreen.SETTINGS) },
                                     onNetworkPillClick = { viewModel.navigateTo(AppScreen.SETTINGS) }
                                 )
@@ -294,6 +301,7 @@ fun BabyAiApp(viewModel: BabyAiViewModel) {
                                     isConnected = networkStatus.isConnected,
                                     onBack = { viewModel.navigateTo(AppScreen.HOME) },
                                     onNewChat = viewModel::startNewChat,
+                                    onOpenHistory = { viewModel.navigateTo(AppScreen.HISTORY) },
                                     onSendMessage = { viewModel.sendMessage(it) },
                                     onMicToggle = ::handleMicToggle,
                                     onSpeakMessage = { msg -> viewModel.speakText(msg.content, msg.languageCode, msg.id) },
@@ -301,6 +309,20 @@ fun BabyAiApp(viewModel: BabyAiViewModel) {
                                     onCopied = {
                                         scope.launch { snackbarHostState.showSnackbar("Copied to clipboard") }
                                     }
+                                )
+
+                                AppScreen.STUDIO -> StudioScreen(
+                                    promptInitial = studioPromptInitial,
+                                    isGenerating = isGeneratingMedia,
+                                    generationProgress = mediaProgress,
+                                    creations = studioCreations,
+                                    selectedPreview = selectedStudioPreview,
+                                    onSelectPreview = viewModel::selectStudioPreview,
+                                    onGeneratePhoto = viewModel::generateOfflinePhoto,
+                                    onGenerateVideo = viewModel::generateOfflineVideo,
+                                    onSaveToGallery = viewModel::saveStudioItem,
+                                    onShare = viewModel::shareStudioItem,
+                                    onDelete = viewModel::deleteStudioItem
                                 )
 
                                 AppScreen.HISTORY -> HistoryScreen(

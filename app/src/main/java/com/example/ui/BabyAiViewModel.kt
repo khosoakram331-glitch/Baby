@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.core.AiBrainRepository
 import com.example.core.DefaultAiBrainRepository
 import com.example.core.DeviceDiagnostics
+import com.example.core.GeneratedMediaItem
 import com.example.core.GgufModelInfo
 import com.example.core.GgufModelManager
 import com.example.core.InstalledAppInfo
@@ -17,7 +18,9 @@ import com.example.core.LocalOfflineBrain
 import com.example.core.ModelImportResult
 import com.example.core.NetworkMonitor
 import com.example.core.NetworkStatus
+import com.example.core.OfflineMediaStudio
 import com.example.core.PhoneActionController
+import com.example.core.StudioArtStyle
 import com.example.core.TtsVoiceOption
 import com.example.core.VoiceEngine
 import com.example.data.db.AssistantLanguage
@@ -42,7 +45,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 enum class AppScreen {
-    HOME, CHAT, HISTORY, TOOLS, SETTINGS
+    HOME, CHAT, STUDIO, HISTORY, TOOLS, SETTINGS
 }
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -53,6 +56,7 @@ class BabyAiViewModel(application: Application) : AndroidViewModel(application) 
     val modelManager = GgufModelManager(application)
     val phoneActions = PhoneActionController(application)
     val voiceEngine = VoiceEngine(application)
+    val mediaStudio = OfflineMediaStudio(application)
     private val networkMonitor = NetworkMonitor(application)
     private val aiRepository: AiBrainRepository = DefaultAiBrainRepository(
         LocalOfflineBrain(phoneActions, modelManager)
@@ -84,6 +88,21 @@ class BabyAiViewModel(application: Application) : AndroidViewModel(application) 
 
     private val _isTorchOn = MutableStateFlow(false)
     val isTorchOn: StateFlow<Boolean> = _isTorchOn.asStateFlow()
+
+    private val _studioPromptInitial = MutableStateFlow("")
+    val studioPromptInitial: StateFlow<String> = _studioPromptInitial.asStateFlow()
+
+    private val _studioCreations = MutableStateFlow<List<GeneratedMediaItem>>(emptyList())
+    val studioCreations: StateFlow<List<GeneratedMediaItem>> = _studioCreations.asStateFlow()
+
+    private val _selectedStudioPreview = MutableStateFlow<GeneratedMediaItem?>(null)
+    val selectedStudioPreview: StateFlow<GeneratedMediaItem?> = _selectedStudioPreview.asStateFlow()
+
+    private val _isGeneratingMedia = MutableStateFlow(false)
+    val isGeneratingMedia: StateFlow<Boolean> = _isGeneratingMedia.asStateFlow()
+
+    private val _mediaProgress = MutableStateFlow(0f)
+    val mediaProgress: StateFlow<Float> = _mediaProgress.asStateFlow()
 
     val isNativeLlamaLoaded: Boolean = LlamaCppBridge.isNativeLibraryLoaded
 
@@ -133,6 +152,7 @@ class BabyAiViewModel(application: Application) : AndroidViewModel(application) 
                 settingsStore.setLowEndOptimization(true)
             }
             loadInstalledApps()
+            _studioCreations.value = mediaStudio.loadSavedCreations()
         }
     }
 
@@ -244,6 +264,18 @@ class BabyAiViewModel(application: Application) : AndroidViewModel(application) 
                         languageCode = reply.languageCode,
                         messageId = assistantMsgId
                     )
+                }
+
+                // Trigger offline photo/video studio automatically when asked in chat
+                reply.studioPhotoPrompt?.let { prompt ->
+                    _studioPromptInitial.value = prompt
+                    _currentScreen.value = AppScreen.STUDIO
+                    generateOfflinePhoto(prompt, "", StudioArtStyle.NEON_CYBER)
+                }
+                reply.studioVideoPrompt?.let { prompt ->
+                    _studioPromptInitial.value = prompt
+                    _currentScreen.value = AppScreen.STUDIO
+                    generateOfflineVideo(prompt, "", StudioArtStyle.NEON_CYBER, true, 4, null)
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.IO) {
@@ -397,6 +429,85 @@ class BabyAiViewModel(application: Application) : AndroidViewModel(application) 
     fun openSms() {
         val res = phoneActions.openSmsComposer("", "")
         _statusBanner.value = res.getOrElse { it.localizedMessage ?: "Messages unavailable." }
+    }
+
+    fun selectStudioPreview(item: GeneratedMediaItem?) {
+        _selectedStudioPreview.value = item
+    }
+
+    fun generateOfflinePhoto(prompt: String, caption: String, style: StudioArtStyle) {
+        if (_isGeneratingMedia.value) return
+        viewModelScope.launch {
+            _isGeneratingMedia.value = true
+            _mediaProgress.value = 0.25f
+            val res = mediaStudio.generatePhoto(prompt, caption, style)
+            _mediaProgress.value = 1f
+            _isGeneratingMedia.value = false
+            res.onSuccess { item ->
+                _studioCreations.value = listOf(item) + _studioCreations.value.filterNot { it.id == item.id }
+                _selectedStudioPreview.value = item
+                _statusBanner.value = "Free offline photo ready! Tap Save or Share."
+            }.onFailure { err ->
+                _statusBanner.value = err.localizedMessage ?: "Photo generation failed."
+            }
+        }
+    }
+
+    fun generateOfflineVideo(
+        prompt: String,
+        caption: String,
+        style: StudioArtStyle,
+        verticalReel: Boolean,
+        durationSec: Int,
+        photoUri: Uri?
+    ) {
+        if (_isGeneratingMedia.value) return
+        viewModelScope.launch {
+            _isGeneratingMedia.value = true
+            _mediaProgress.value = 0.05f
+            val res = mediaStudio.generateVideo(
+                prompt = prompt,
+                caption = caption,
+                style = style,
+                verticalReel = verticalReel,
+                durationSeconds = durationSec,
+                sourcePhotoUri = photoUri,
+                onProgress = { p -> _mediaProgress.value = p }
+            )
+            _isGeneratingMedia.value = false
+            res.onSuccess { item ->
+                _studioCreations.value = listOf(item) + _studioCreations.value.filterNot { it.id == item.id }
+                _selectedStudioPreview.value = item
+                _statusBanner.value = "Free offline MP4 video ready! Tap Save or Share."
+            }.onFailure { err ->
+                _statusBanner.value = err.localizedMessage ?: "Video encoding failed."
+            }
+        }
+    }
+
+    fun saveStudioItem(item: GeneratedMediaItem) {
+        viewModelScope.launch {
+            val res = mediaStudio.saveToGallery(item)
+            _statusBanner.value = res.getOrElse { it.localizedMessage ?: "Could not save file." }
+        }
+    }
+
+    fun shareStudioItem(item: GeneratedMediaItem) {
+        val res = mediaStudio.shareItem(item)
+        if (res.isFailure) {
+            _statusBanner.value = res.exceptionOrNull()?.localizedMessage ?: "Share failed."
+        }
+    }
+
+    fun deleteStudioItem(item: GeneratedMediaItem) {
+        viewModelScope.launch {
+            mediaStudio.deleteItem(item)
+            _studioCreations.value = _studioCreations.value.filterNot { it.id == item.id }
+            if (_selectedStudioPreview.value?.id == item.id) {
+                _selectedStudioPreview.value = null
+            }
+            _statusBanner.value = "Deleted local creation."
+        }
     }
 
     fun openSystemSettings(action: String, label: String) {

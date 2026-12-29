@@ -36,8 +36,11 @@ import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.FlashlightOn
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Mood
+import androidx.compose.material.icons.rounded.MovieCreation
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Timer
@@ -86,6 +89,8 @@ private data class QuickPromptItem(
 )
 
 private val quickPrompts = listOf(
+    QuickPromptItem("Photo Banao", "Sunset mountain photo banao", Icons.Rounded.Image),
+    QuickPromptItem("Video Banao", "Neon city video banao", Icons.Rounded.MovieCreation),
     QuickPromptItem("Dost Chat", "Yaar kya haal hai, thodi gup shup karte hain!", Icons.Rounded.Mood),
     QuickPromptItem("Flashlight", "Flashlight on karo", Icons.Rounded.FlashlightOn),
     QuickPromptItem("Timer 5m", "5 min ka timer lagao", Icons.Rounded.Timer),
@@ -96,7 +101,6 @@ private val quickPrompts = listOf(
     QuickPromptItem("Battery Info", "Battery kitni hai aur device info batao", Icons.Rounded.BatteryChargingFull),
     QuickPromptItem("Python Code", "Show me a Python function example", Icons.Rounded.Code),
     QuickPromptItem("Polite Email", "Write a polite email", Icons.Rounded.EditNote),
-    QuickPromptItem("Settings", "Open Wi-Fi settings", Icons.Rounded.Settings),
 )
 
 @Composable
@@ -116,6 +120,7 @@ fun HomeScreen(
     onLanguageSelected: (AssistantLanguage) -> Unit,
     onQuickPrompt: (String) -> Unit,
     onOpenChat: () -> Unit,
+    onOpenHistory: () -> Unit,
     onOpenSettings: () -> Unit,
     onNetworkPillClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -167,12 +172,21 @@ fun HomeScreen(
                         color = AuroraCyan
                     )
                 }
-                NetworkStatusPill(
-                    isConnected = networkStatus.isConnected,
-                    transportLabel = networkStatus.transportLabel,
-                    isOnlineModeSelected = prefs.networkMode == NetworkModePreference.ONLINE_PREFERRED,
-                    onClick = onNetworkPillClick
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onOpenHistory, modifier = Modifier.testTag("home_history_btn")) {
+                        Icon(
+                            imageVector = Icons.Rounded.History,
+                            contentDescription = stringResource(R.string.nav_history),
+                            tint = IceWhite
+                        )
+                    }
+                    NetworkStatusPill(
+                        isConnected = networkStatus.isConnected,
+                        transportLabel = networkStatus.transportLabel,
+                        isOnlineModeSelected = prefs.networkMode == NetworkModePreference.ONLINE_PREFERRED,
+                        onClick = onNetworkPillClick
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(14.dp))

@@ -14,7 +14,9 @@ data class AiReplyResult(
     val isNotice: Boolean = false,
     val rememberedName: String? = null,
     val createdReminder: Triple<String, String, Long>? = null,
-    val speakTextOverride: String? = null
+    val speakTextOverride: String? = null,
+    val studioPhotoPrompt: String? = null,
+    val studioVideoPrompt: String? = null
 )
 
 class LocalOfflineBrain(
@@ -28,7 +30,8 @@ class LocalOfflineBrain(
         history: List<ChatMessageEntity>,
         rememberedUserName: String,
         activeGgufName: String,
-        activeGgufPath: String
+        activeGgufPath: String,
+        isInternetConnected: Boolean = false
     ): AiReplyResult = withContext(Dispatchers.Default) {
         val trimmed = userText.trim()
         val lower = trimmed.lowercase()
@@ -74,6 +77,41 @@ class LocalOfflineBrain(
                 }
             }
             return@withContext AiReplyResult(reply, languageCode, engineTag)
+        }
+
+        // 1b. Offline Photo & Video Generation triggers ("photo banao sunset", "video bana do neon city")
+        val wantsVideo = Regex("(?:video\\s+(?:banao|bana\\s*do|create|make|generate)|(?:create|make|generate)\\s+(?:a\\s+|an\\s+|ai\\s+)?video)", RegexOption.IGNORE_CASE)
+            .containsMatchIn(lower) || (trimmed.contains("ویڈیو") && trimmed.contains("بنا"))
+        val wantsPhoto = Regex("(?:(?:photo|tasveer|pic|picture|image|wallpaper|art)\\s+(?:banao|bana\\s*do|create|make|generate)|(?:create|make|generate|draw)\\s+(?:a\\s+|an\\s+|ai\\s+)?(?:photo|pic|picture|image|wallpaper|art))", RegexOption.IGNORE_CASE)
+            .containsMatchIn(lower) || (trimmed.contains("تصویر") && trimmed.contains("بنا"))
+
+        if (wantsVideo || wantsPhoto) {
+            val cleanedPrompt = trimmed
+                .replace(
+                    Regex("(?:ai\\s+)?(?:video|photo|tasveer|pic|picture|image|wallpaper|art|banao|bana\\s*do|create|make|generate|draw|ki|ka|ek|free|offline|ma|mein|ویڈیو|تصویر|بناؤ|بنا\\s*دو)", RegexOption.IGNORE_CASE),
+                    " "
+                )
+                .replace(Regex("\\s+"), " ")
+                .trim()
+                .ifBlank { if (wantsVideo) "Neon futuristic city at night" else "Golden sunset over mountains" }
+
+            return@withContext if (wantsVideo) {
+                AiReplyResult(
+                    text = "Zabardast$buddy! Main Offline Studio mein tumhare liye \"$cleanedPrompt\" ka free MP4 video bana rahi hoon — data OFF ho tab bhi chalega! 🎬",
+                    languageCode = languageCode,
+                    engineTag = "Offline Studio",
+                    actionLabel = "Creating MP4",
+                    studioVideoPrompt = cleanedPrompt
+                )
+            } else {
+                AiReplyResult(
+                    text = "Done$buddy! Main Offline Studio mein \"$cleanedPrompt\" ka free HD photo bana rahi hoon — zero internet! 🎨",
+                    languageCode = languageCode,
+                    engineTag = "Offline Studio",
+                    actionLabel = "Creating PNG",
+                    studioPhotoPrompt = cleanedPrompt
+                )
+            }
         }
 
         // 2. Flashlight / Torch ON-OFF
@@ -143,15 +181,22 @@ class LocalOfflineBrain(
             return@withContext AiReplyResult(reply, languageCode, engineTag, actionLabel = "SMS ready")
         }
 
-        // 5. YouTube / Google / Maps Search
+        // 5. YouTube / Google / Maps Search (honest data-off handling)
         if (lower.contains("youtube") && (lower.contains("search") || lower.contains("play") || lower.contains("chalao") || lower.contains("dhundo"))) {
+            if (!isInternetConnected) {
+                return@withContext AiReplyResult(
+                    text = "Data abhi OFF hai$buddy, is liye YouTube online load nahi hoga. Lekin agar chaho to main bina internet free **Offline Studio** mein video ya photo bana sakti hoon, ya phone ke saare offline kaam (alarm, timer, flashlight, camera, apps) kar sakti hoon! 😊",
+                    languageCode = languageCode,
+                    engineTag = engineTag,
+                    actionLabel = "Offline safe"
+                )
+            }
             val query = trimmed
                 .replace(Regex("(?:on youtube|youtube par|youtube pe|youtube|search|play|chalao|dhundo)", RegexOption.IGNORE_CASE), " ")
                 .replace(Regex("\\s+"), " ").trim()
             if (query.isNotBlank()) {
                 val res = phoneActions.openYouTubeSearch(query)
-                val reply = res.getOrElse { it.localizedMessage ?: "YouTube open nahi ho saka." } +
-                    " (Internet connected hone par video chalegi.)"
+                val reply = res.getOrElse { it.localizedMessage ?: "YouTube open nahi ho saka." }
                 return@withContext AiReplyResult(reply, languageCode, engineTag, actionLabel = "YouTube search")
             }
         }
@@ -162,14 +207,23 @@ class LocalOfflineBrain(
                 .replace(Regex("\\s+"), " ").trim()
             if (place.isNotBlank()) {
                 val res = phoneActions.openMapsSearch(place)
+                val note = if (!isInternetConnected) " (Data off hai — sirf cached/offline maps dikhenge.)" else ""
                 return@withContext AiReplyResult(
-                    res.getOrElse { it.localizedMessage ?: "Maps open nahi ho saka." },
+                    res.getOrElse { it.localizedMessage ?: "Maps open nahi ho saka." } + note,
                     languageCode, engineTag, actionLabel = "Maps opened"
                 )
             }
         }
 
         if (lower.startsWith("search ") || lower.startsWith("google ") || lower.contains("google par")) {
+            if (!isInternetConnected) {
+                return@withContext AiReplyResult(
+                    text = "Abhi data OFF hai$buddy, to Google search load nahi ho sakti. Offline kaam jaise calculation, coding examples, reminders, alarm, flashlight, ya Offline Studio photo/video try karo!",
+                    languageCode = languageCode,
+                    engineTag = engineTag,
+                    actionLabel = "Offline safe"
+                )
+            }
             val query = trimmed
                 .replace(Regex("^(?:search for|search|google par|google)|(?:search karo|dhundo)$", RegexOption.IGNORE_CASE), " ")
                 .replace(Regex("\\s+"), " ").trim()
